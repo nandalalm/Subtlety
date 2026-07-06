@@ -68,7 +68,7 @@ export const sendOtpEmail = async (email, otp, subject, templateFunc) => {
     html: templateFunc(otp, new Date().getFullYear()),
     attachments: [{
       filename: 'logo.png',
-      path: path.join(__dirname, '../public/images/logo-bg-removed.png'),
+      path: path.join(process.cwd(), 'public/images/logo-bg-removed.png'),
       cid: 'logo'
     }]
   };

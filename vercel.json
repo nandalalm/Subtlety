@@ -1,9 +1,11 @@
 {
   "version": 2,
-  "builds": [
-    { "src": "app.js", "use": "@vercel/node" }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
   ],
-  "routes": [
-    { "src": "/(.*)", "dest": "/app.js" }
-  ]
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "views/**"
+    }
+  }
 }

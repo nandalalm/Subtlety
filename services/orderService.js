@@ -7,6 +7,7 @@ import couponRepository from "../repositories/couponRepository.js";
 import walletRepository from "../repositories/walletRepository.js";
 import transactionRepository from "../repositories/transactionRepository.js";
 import Razorpay from "razorpay";
+import "dotenv/config";
 import {
   roundToTwo,
   generateOrderId,
@@ -18,8 +19,8 @@ import MESSAGES from "../Constants/messages.js";
 import HTTP_STATUS from "../Constants/httpStatus.js";
 
 const razorpayInstance = new Razorpay({
-  key_id: "rzp_test_KZK1gW6B1A7B5s",
-  key_secret: "ttwYmmlesedbxjWK8AF59uJq",
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
 async function calculateTotalsInternal(cartItems) {
