@@ -36,7 +36,7 @@ Subtlety is a full-stack anime merchandise **e-commerce platform** designed with
 | File Uploads  | Cloudinary (via multer-storage-cloudinary) |
 | Payments      | Razorpay, Wallet                    |
 | Reports       | PDFKit, ExcelJS                     |
-| Hosting       | Vercel                              |
+| Hosting       | Google Cloud VM with Nginx          |
 | API Requests  | Axios                               |
 
 ---
@@ -45,7 +45,7 @@ Subtlety is a full-stack anime merchandise **e-commerce platform** designed with
 
 ```bash
 Subtlety/
-├── api/                # Vercel serverless function entrypoint
+├── api/                # Legacy serverless entrypoint
 │   └── index.js        # Main handler importing app.js
 ├── config/             # Environment and app configuration
 ├── controller/         # Route handler functions (admin/user/product/etc.)
@@ -56,7 +56,7 @@ Subtlety/
 ├── views/              # EJS templates (user/admin pages)
 ├── app.js              # Express app setup
 ├── passport-setup.js   # Google OAuth setup with Passport.js
-├── vercel.json         # Vercel deployment configuration
+├── vercel.json         # Legacy Vercel deployment configuration
 ├── .env                # Environment variable definitions
 ├── .gitignore          # Git ignore file
 ├── package.json        # Project dependencies and scripts

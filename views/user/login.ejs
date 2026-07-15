@@ -154,7 +154,7 @@
     </a>
      <!-- Demo Login button -->
   <p class="text-center mt-3">
-    <button id="demoLoginButton" class="btn btn-secondary btn-block">
+    <button id="demoLoginButton" type="button" class="btn btn-secondary btn-block" data-demo-email="<%= demoEmail %>" data-demo-password="<%= demoPassword %>">
       Demo Login
     </button>
   </p>
@@ -173,15 +173,6 @@
     <script>
       sessionStorage.removeItem('forgotPasswordOtpState');
 
-      // Demo login functionality
-      document.getElementById('demoLoginButton').onclick = function() {
-        // Fill the email and password fields with demo credentials
-        document.getElementById('email').value = '<%= demoEmail %>';
-        document.getElementById('password').value = '<%= demoPassword %>';
-  
-        // Hide the Demo Login button
-        document.getElementById('demoLoginButton').style.display = 'none';
-      };
     </script>
 </body>
 

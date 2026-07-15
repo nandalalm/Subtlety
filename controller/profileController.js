@@ -169,6 +169,8 @@ async getWallet(req, res, next) {
   };
   try {
     const data = await profileService.getWalletData(userId, queryParams);
+    const referralBaseUrl = (process.env.CLIENT_URL_FOR_REFFERAL || "").replace(/\/$/, "");
+    const referralSignupUrl = `${referralBaseUrl}/auth/signup?referral=${encodeURIComponent(userId)}`;
     
     if (req.query.ajax) {
         return res.render("partials/User/walletTable", {
@@ -183,7 +185,7 @@ async getWallet(req, res, next) {
     res.render("user/userWallet", {
       ...data,
       user: req.session.user,
-      referralBaseUrl: process.env.CLIENT_URL_FOR_REFFERAL,
+      referralSignupUrl,
       currentPage: queryParams.page,
       search: queryParams.search,
       sort: queryParams.sort

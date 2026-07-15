@@ -179,7 +179,7 @@
                         Share your referral link with your friends. If they sign up using this link, you will earn a ₹600 reward in your wallet. This offer is valid only once per user.
                     </p>
                     <div class="d-flex align-items-center mt-3">
-                        <input type="text" id="referral-link" class="form-control" style="border-radius: 5px 0 0 5px;" value="<%= referralBaseUrl %>/user/signup?referral=<%= user._id %>" readonly <%= user.referralCreditsClaimed ? 'disabled' : '' %>>
+                        <input type="text" id="referral-link" class="form-control" style="border-radius: 5px 0 0 5px;" value="<%= referralSignupUrl %>" readonly <%= user.referralCreditsClaimed ? 'disabled' : '' %>>
                         <button class="copy-btn" <%= user.referralCreditsClaimed ? 'disabled' : '' %> onclick="copyReferralLink()"><i class="far fa-copy"></i></button>
                     </div>
                 </div>

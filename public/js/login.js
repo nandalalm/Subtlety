@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const togglePasswordIcon = togglePassword.querySelector("i");
   const emailFeedback = document.getElementById("emailFeedback");
   const passwordFeedback = document.getElementById("passwordFeedback");
+  const demoLoginButton = document.getElementById("demoLoginButton");
 
   function clearFieldError(input, feedback, defaultMessage) {
     input.classList.remove("is-invalid");
@@ -153,6 +154,27 @@ document.addEventListener("DOMContentLoaded", function () {
       showFieldError(emailInput, emailFeedback, "Unable to log in right now. Please try again.");
     } finally {
       submitButton.disabled = false;
+      if (demoLoginButton) {
+        demoLoginButton.disabled = false;
+      }
     }
   });
+
+  if (demoLoginButton) {
+    demoLoginButton.addEventListener("click", function () {
+      emailInput.value = demoLoginButton.dataset.demoEmail || "";
+      passwordInput.value = demoLoginButton.dataset.demoPassword || "";
+
+      emailInput.dispatchEvent(new Event("input", { bubbles: true }));
+      passwordInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+      demoLoginButton.disabled = true;
+      if (loginForm.requestSubmit) {
+        loginForm.requestSubmit();
+        return;
+      }
+
+      loginForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+  }
 });

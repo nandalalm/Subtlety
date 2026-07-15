@@ -79,7 +79,7 @@ getLogin(req, res) {
   req.session.passwordResetUser = null;
   const errorMessage = req.session.errorMessage || null;
   req.session.errorMessage = null;
-  res.render("user/login", { 
+  res.render("user/login", {
     errorMessage, 
     googleLoginUrl,
     demoEmail: process.env.DEMO_USER_EMAIL || 'demoUser@gmail.com',
