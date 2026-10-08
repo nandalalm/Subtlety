@@ -32,6 +32,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Behind Nginx: trust X-Forwarded-* so the relative Google callback URL resolves to https
+app.set("trust proxy", 1);
+
 connectDB();
 
 app.set("view engine", "ejs");
