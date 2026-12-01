@@ -1,4 +1,5 @@
 import express from "express";
+import compression from "compression";
 import path from "path";
 import session from "express-session";
 import passport from "passport";
@@ -26,6 +27,7 @@ import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
 import HTTP_STATUS from "./Constants/httpStatus.js";
 import MESSAGES from "./Constants/messages.js";
+import { cdnImg } from "./utils/imageUrl.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,13 +40,27 @@ app.set("trust proxy", 1);
 connectDB();
 
 app.set("view engine", "ejs");
+app.locals.cdnImg = cdnImg; // resized Cloudinary images in views (utils/imageUrl.js)
 app.set("views", path.join(process.cwd(), "views"));
 
 app.use(logger);
 
+// gzip/deflate for HTML, CSS, JS and JSON (images are already compressed)
+app.use(compression());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(process.cwd(), "public")));
+// Static files: images and fonts rarely change, so browsers keep them for
+// 30 days. CSS/JS keep the same names after edits, so they're only cached
+// for an hour (ETags still make re-checks cheap) to avoid stale styles after a deploy.
+const ONE_HOUR = 60 * 60;
+const THIRTY_DAYS = 30 * 24 * ONE_HOUR;
+app.use(express.static(path.join(process.cwd(), "public"), {
+  setHeaders(res, filePath) {
+    const long = /\.(png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf)$/i.test(filePath);
+    res.setHeader("Cache-Control", `public, max-age=${long ? THIRTY_DAYS : ONE_HOUR}`);
+  }
+}));
 
 app.use(cors());
 
