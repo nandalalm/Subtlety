@@ -110,7 +110,7 @@ body {
 }
 
 .login-container .hello {
-    background-color: #9135ED; /* Black background for primary button */
+    background-color: var(--color-brand, #9135ED); /* Black background for primary button */
     border: none; /* Remove border */
     color: #fff; /* White text color */
 }

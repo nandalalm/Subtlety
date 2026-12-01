@@ -1,0 +1,426 @@
+/*
+ * Split-screen layout for login, signup and forgot-password.
+ * Loaded last on those pages so it overrides login.css / signup.css and the
+ * pages' inline styles. Form IDs and classes stay as the page scripts expect.
+ */
+
+body.auth-page {
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Brand panel ---------- */
+.auth-aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 80% 15%, rgba(var(--color-brand-rgb), 0.45), transparent 70%),
+    radial-gradient(50% 50% at 10% 90%, rgba(var(--color-brand-rgb), 0.25), transparent 70%),
+    #0b0b0f;
+  color: #fff;
+}
+
+.auth-aside__logo img {
+  width: 130px;
+  height: auto;
+}
+
+.auth-aside__eyebrow {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-pill);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+}
+
+.auth-aside__title {
+  margin: 0 0 2rem;
+  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.auth-aside__perks {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-aside__perks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+}
+
+.auth-aside__perks i {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d8b4fe;
+  font-size: 0.85rem;
+}
+
+.auth-aside__foot {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.8rem;
+}
+
+/* ---------- Form panel ---------- */
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-main .login-container,
+.auth-main .register-container {
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-main .auth-card {
+  padding: 0 !important;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  /* The two-column name row (signup) uses Bootstrap's negative gutters */
+  overflow: visible !important;
+}
+
+.auth-head {
+  margin-bottom: 1.5rem;
+}
+
+.auth-head__logo {
+  display: none;
+  margin-bottom: 1.5rem;
+}
+
+.auth-head__logo img {
+  width: 120px;
+}
+
+.auth-head__title {
+  margin: 0 0 0.3rem;
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.auth-head__sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.auth-main .auth-subtitle {
+  display: none;
+}
+
+.auth-main label {
+  margin-bottom: 4px;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Tighter vertical rhythm between fields */
+.auth-main .form-group {
+  margin-bottom: 14px;
+}
+
+.auth-main label small {
+  font-size: 0.85rem;
+}
+
+.auth-main .form-control {
+  height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #dcdce0;
+  border-radius: var(--radius-md) !important;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.auth-main .form-control:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 4px rgba(var(--color-brand-rgb), 0.12);
+}
+
+.auth-main .form-control:focus::placeholder {
+  color: #a1a1aa;
+}
+
+.auth-main .form-control.is-invalid {
+  border-color: var(--color-danger);
+}
+
+.auth-main .form-control.is-valid {
+  border-color: #16a34a;
+}
+
+/* Password eye toggles: keep inside the field */
+.auth-main .input-group {
+  position: relative;
+}
+
+.auth-main .input-group > .form-control {
+  padding-right: 48px;
+}
+
+.auth-main .input-group-append {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.auth-main .password-toggle-btn {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #71717a;
+}
+
+.auth-main .password-toggle-btn:hover {
+  color: var(--color-ink);
+}
+
+.auth-main .password-toggle-btn:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.auth-main .password-toggle-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -6px;
+  border-radius: var(--radius-md);
+}
+
+.auth-main .password-field-shell .form-control {
+  padding-right: 48px;
+}
+
+/* Buttons */
+.auth-main .btn {
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-medium);
+  font-size: 0.95rem;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.auth-main .btn:focus {
+  box-shadow: none;
+}
+
+.auth-main .btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.auth-main .btn.hello,
+.auth-main .btn-success {
+  border: none;
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.auth-main .btn.hello:hover,
+.auth-main .btn-success:hover {
+  background: var(--color-brand);
+}
+
+.auth-main .btn.hai {
+  border: 1px solid #dcdce0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.auth-main .btn.hai:hover {
+  border-color: var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.auth-main .btn.hai img {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-main .btn-secondary,
+.auth-main .otp-secondary-btn {
+  border: 1px solid var(--color-brand-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.auth-main .btn-secondary:hover,
+.auth-main .otp-secondary-btn:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+/* "or" divider (login) */
+.auth-main .auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0.9rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.auth-main .auth-or::before,
+.auth-main .auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.auth-main a {
+  color: var(--color-brand);
+}
+
+.auth-main .auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.auth-main .auth-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.auth-main .auth-back:hover {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.auth-main .auth-back i {
+  font-size: 0.75rem;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.auth-main .auth-back:hover i {
+  transform: translateX(-3px);
+}
+
+.auth-main a.btn {
+  color: inherit;
+}
+
+/* OTP boxes */
+.auth-main .otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1.25rem;
+}
+
+.auth-main .otp-box {
+  width: 48px;
+  height: 56px;
+  margin: 0;
+  border: 1px solid #dcdce0;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: 1.4rem;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.auth-main .otp-box:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 4px rgba(var(--color-brand-rgb), 0.12);
+}
+
+.auth-main h3 {
+  font-size: 1.15rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
+  .auth-head__logo {
+    display: block;
+  }
+
+  .auth-main {
+    align-items: flex-start;
+    padding: 40px 20px 56px;
+  }
+}
+
+@media (max-width: 400px) {
+  .auth-main .otp-box {
+    width: 40px;
+    height: 50px;
+  }
+}

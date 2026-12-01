@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Signup - SUBTLETY</title>
   <!-- Bootstrap CSS CDN -->
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Poppins Font -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
   <!-- Custom CSS -->
@@ -190,22 +190,33 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/user/auth.css">
 </head>
 
-<body>
+<body class="auth-page">
+  <div class="auth-shell">
+  <%- include('../partials/User/authAside') %>
+  <main class="auth-main">
   <div class="register-container">
     <div class="auth-card p-4 p-sm-4">
-    <h2 class="text-center auth-title">SUBTLETY</h2>
+    <div class="auth-head">
+      <a href="/user/home" class="auth-head__logo"><img src="/images/logo-bg-removed.png" alt="Subtlety"></a>
+      <h1 class="auth-head__title">Create your account</h1>
+      <p class="auth-head__sub">Save favourites, track orders and earn rewards.</p>
+    </div>
     <form id="signupForm" method="post">
-      <div class="form-group">
-        <label for="firstname"><small>Firstname</small></label>
-        <input type="text" class="form-control" id="firstname" name="firstname" placeholder="Enter firstname" maxlength="50" required>
-        <small id="firstname-error" class="form-text text-danger" style="display: none;"></small>
-      </div>
-      <div class="form-group">
-        <label for="lastname"><small>Lastname <span class="text-muted">(optional)</span></small></label>
-        <input type="text" class="form-control" id="lastname" name="lastname" placeholder="Enter lastname" maxlength="50">
-        <small id="lastname-error" class="form-text text-danger" style="display: none;"></small>
+      <div class="form-row">
+        <div class="form-group col-6">
+          <label for="firstname"><small>First name</small></label>
+          <input type="text" class="form-control" id="firstname" name="firstname" placeholder="First name" maxlength="50" required>
+          <small id="firstname-error" class="form-text text-danger" style="display: none;"></small>
+        </div>
+        <div class="form-group col-6">
+          <label for="lastname"><small>Last name <span class="text-muted">(optional)</span></small></label>
+          <input type="text" class="form-control" id="lastname" name="lastname" placeholder="Last name" maxlength="50">
+          <small id="lastname-error" class="form-text text-danger" style="display: none;"></small>
+        </div>
       </div>
       <div class="form-group">
         <label for="email"><small>Email</small></label>
@@ -223,7 +234,7 @@
         <small id="password-error" class="form-text text-danger" style="display: none;"></small>
       </div>
       <div class="form-group password-wrapper">
-        <label for="confirmPassword"><small>Confirm Password</small></label>
+        <label for="confirmPassword"><small>Confirm password</small></label>
         <div class="input-group">
           <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm password" required>
           <div class="input-group-append">
@@ -232,7 +243,7 @@
         </div>
         <small id="confirm-password-error" class="form-text text-danger" style="display: none;"></small>
       </div>
-      <button type="submit" class="btn btn-primary btn-block hello mt-4">Signup</button>
+      <button type="submit" class="btn btn-primary btn-block hello mt-3">Create account</button>
     </form>
 
     <!-- Loading Spinner -->
@@ -268,15 +279,18 @@
       </div>
     </div>
 
-    <p class="text-center mt-3"><small>Already have an account? </small><a href="/auth/login"><small>Login here</small></a></p>
+    <p class="auth-switch"><small>Already have an account? </small><a href="/auth/login"><small>Log in</small></a></p>
+    <a href="/user/home" class="auth-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to store</a>
     </div>
   </div>
 
   <!-- Bootstrap JS and dependencies -->
+    </main>
+  </div>
+
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SweetAlert2 and swalHelper -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/js/swalHelper.js"></script>
