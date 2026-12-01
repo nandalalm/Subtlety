@@ -239,7 +239,7 @@ body {
 
 /* Last section before the footer gets extra room */
 .home-section--last {
-  padding-bottom: 6rem;
+  padding-bottom: 8rem;
 }
 
 .home-section--muted {
@@ -801,4 +801,13 @@ body {
   animation: none;
   opacity: 1;
   transform: none;
+}
+
+
+/* Breathing room above the footer on phones too (the phone .home-section
+   rule above would otherwise shrink it to 1.5rem) */
+@media (max-width: 575.98px) {
+  .home-section--last {
+    padding-bottom: 4.5rem;
+  }
 }
