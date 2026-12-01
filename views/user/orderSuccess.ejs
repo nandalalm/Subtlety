@@ -2,204 +2,313 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Success - SUBTLETY</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <%- include('../partials/User/head') %>
+  <title>Order placed - SUBTLETY</title>
   <style>
-    body {
+    body { background-color: var(--color-bg) !important; }
+
+    .os-page {
+      min-height: calc(100vh / var(--page-zoom, 1));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: calc(var(--nav-height) + 3rem) 16px 6rem;
+    }
+
+    .os-card {
+      width: 100%;
+      max-width: 620px;
+      padding: 40px 36px 32px;
+      border: 1px solid var(--color-border);
+      border-radius: 24px;
+      background: var(--color-surface);
+      text-align: center;
+    }
+
+    /* Drawn check mark */
+    .os-check {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      border-radius: 50%;
+      background: #dcfce7;
+      animation: os-pop 600ms var(--ease-out) both;
+    }
+
+    .os-check svg { width: 46px; height: 46px; }
+    .os-check circle { stroke-dasharray: 64; stroke-dashoffset: 64; animation: os-draw 700ms ease-out 150ms forwards; }
+    .os-check path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: os-draw 450ms ease-out 700ms forwards; }
+
+    @keyframes os-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes os-draw { to { stroke-dashoffset: 0; } }
+    @keyframes os-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .os-rise { animation: os-rise 600ms var(--ease-out) both; }
+    .os-rise--1 { animation-delay: 350ms; }
+    .os-rise--2 { animation-delay: 450ms; }
+    .os-rise--3 { animation-delay: 550ms; }
+    .os-rise--4 { animation-delay: 650ms; }
+
+    .os-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+    }
+
+    .os-sub {
+      margin: 0 0 18px;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .os-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background: #fafafa;
+      color: var(--color-ink);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .os-number small { color: var(--color-text-muted); font-size: 0.8rem; font-weight: 400; }
+
+    .os-copy {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .os-copy:hover { background: #ececef; color: var(--color-ink); }
+    .os-copy:focus { outline: none; }
+    .os-copy:focus-visible { outline: 2px solid var(--color-brand); }
+
+    /* Summary */
+    .os-summary {
+      margin: 28px 0 0;
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      text-align: left;
       overflow: hidden;
     }
 
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+    .os-items { margin: 0; padding: 6px 18px; list-style: none; }
 
-    @keyframes scaleIn {
-      from {
-        transform: scale(0.9);
-        opacity: 0;
-      }
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    .success-card {
-      background-color: #ffffff;
-      border-radius: 20px;
-      padding: 50px 40px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-      text-align: center;
-      width: 90%;
-      max-width: 450px;
-      animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      position: relative;
-      z-index: 1;
-    }
-
-    .success-icon {
-      width: 80px;
-      height: 80px;
-      margin-bottom: 30px;
-      display: inline-block;
-    }
-
-    .check-path {
-      stroke-dasharray: 100;
-      stroke-dashoffset: 100;
-      animation: drawCheck 0.8s ease-in-out 0.4s forwards;
-    }
-
-    .circle-path {
-      stroke-dasharray: 100;
-      stroke-dashoffset: 100;
-      animation: drawCircle 0.8s ease-in-out forwards;
-    }
-
-    @keyframes drawCircle {
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    @keyframes drawCheck {
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    h1 {
-      color: #2d3436;
-      font-size: 1.8rem;
-      font-weight: 600;
-      margin-bottom: 15px;
-      opacity: 0;
-      animation: fadeInUp 0.5s ease-out 0.6s forwards;
-    }
-
-    .order-details {
-      font-size: 1rem;
-      color: #636e72;
-      margin-bottom: 25px;
-      background: #f8f9fa;
-      padding: 10px;
-      border-radius: 10px;
-      display: inline-block;
-      opacity: 0;
-      animation: fadeInUp 0.5s ease-out 0.7s forwards;
-    }
-
-    .shipping-message {
-      font-size: 1rem;
-      color: #636e72;
-      margin: 15px 0;
-      opacity: 0;
-      animation: fadeInUp 0.5s ease-out 0.8s forwards;
-    }
-
-    .order-amount {
-      font-size: 1.4rem;
-      color: #2d3436;
-      font-weight: 700;
-      margin: 20px 0;
-      opacity: 0;
-      animation: fadeInUp 0.5s ease-out 0.9s forwards;
-    }
-
-    .button-container {
+    .os-item {
       display: flex;
-      flex-direction: column;
-      gap: 15px;
-      margin-top: 30px;
-      opacity: 0;
-      animation: fadeInUp 0.5s ease-out 1s forwards;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--color-border);
     }
 
-    .btn-view, .btn-continue {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
+    .os-item:first-child { border-top: none; }
+
+    .os-item img {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      background: #ebebeb;
+    }
+
+    .os-item__name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .os-item__name small { display: block; color: var(--color-text-muted); font-size: 0.78rem; font-weight: 400; }
+
+    .os-item__price { font-size: 0.92rem; font-weight: 600; color: var(--color-ink); }
+
+    .os-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--color-border);
+      background: #fafafa;
+    }
+
+    .os-fact { padding: 14px 18px; border-left: 1px solid var(--color-border); }
+    .os-fact:first-child { border-left: none; }
+
+    .os-fact span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .os-fact strong {
+      display: block;
+      color: var(--color-ink);
+      font-size: 0.92rem;
       font-weight: 600;
-      transition: all 0.3s ease;
+      overflow-wrap: anywhere;
     }
 
-    .btn-outline-success {
-      border: 2px solid #28a745;
-      color: #28a745;
+    .os-fact strong.os-total { font-size: 1.1rem; }
+
+    .os-ship {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0 0;
+      color: var(--color-text-muted);
+      font-size: 0.88rem;
     }
 
-    .btn-outline-success:hover {
-      background-color: #f1fcf4;
-      color: #28a745;
-      transform: translateY(-2px);
+    .os-ship i { color: var(--color-brand); }
+
+    .os-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
     }
 
-    .btn-success {
-      background-color: #28a745;
-      border: none;
-      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    .os-btn {
+      flex: 1;
+      height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none !important;
+      transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
     }
 
-    .btn-success:hover {
-      background-color: #218838;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    .os-btn--primary { background: var(--color-brand); color: #fff !important; }
+    .os-btn--primary:hover { background: var(--color-brand-hover); }
+    .os-btn--ghost { border: 1px solid #dcdce0; color: var(--color-ink) !important; }
+    .os-btn--ghost:hover { border-color: var(--color-ink); }
+    .os-btn i { font-size: 0.85rem; }
+
+    @media (max-width: 575.98px) {
+      .os-page { padding-top: calc(var(--nav-height) + 1.5rem); padding-bottom: 4rem; }
+      .os-card { padding: 32px 18px 24px; border-radius: 20px; }
+      .os-facts { grid-template-columns: 1fr; }
+      .os-fact { border-left: none; border-top: 1px solid var(--color-border); }
+      .os-fact:first-child { border-top: none; }
+      .os-actions { flex-direction: column-reverse; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .os-check, .os-rise { animation: none; }
+      .os-check circle, .os-check path { animation: none; stroke-dashoffset: 0; }
     }
   </style>
 </head>
 
 <body>
+  <%- include('../partials/User/navBar') %>
 
-  <div class="success-card">
-    <!-- SVG Checkmark Icon with draw animation -->
-    <svg class="success-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle class="circle-path" cx="12" cy="12" r="10"></circle>
-      <path class="check-path" d="M9 12l2 2 4-4"></path>
-    </svg>
+  <%
+    const items = (order.items || []).filter((item) => item.productId);
+    const total = Math.floor(order.totalAmount || 0);
+    const firstName = (typeof user !== 'undefined' && user && user.firstname) ? user.firstname : '';
+    let paymentLabel = order.paymentMethod;
+    if (order.paymentMethod === 'CashOnDelivery') paymentLabel = 'Pay on delivery';
+    else if (order.paymentMethod === 'Razorpay') paymentLabel = order.paymentStatus === 'Successful' ? 'Paid online' : 'Online payment ' + String(order.paymentStatus || '').toLowerCase();
+    else if (order.paymentMethod === 'Wallet') paymentLabel = order.paymentStatus === 'Successful' ? 'Paid from wallet' : 'Wallet payment ' + String(order.paymentStatus || '').toLowerCase();
+    const addressShort = (order.shippingAddress && order.shippingAddress.fullname ? order.shippingAddress.fullname : '') +
+      (order.shippingAddress && order.shippingAddress.pincode ? ', ' + order.shippingAddress.pincode : '');
+  %>
 
-    <h1>Order Successful!</h1>
-    <div class="order-details">
-      <span>Order ID: #<%= order._id %></span>
-    </div>
+  <main class="os-page">
+    <section class="os-card" aria-labelledby="osTitle">
+      <div class="os-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M8 12.5l2.5 2.5L16 9.5"></path>
+        </svg>
+      </div>
 
-    <div class="shipping-message text-muted"><i class="fas fa-truck-fast me-2"></i> Your order will be shipped within 2 - 3 weeks.</div>
+      <h1 class="os-title os-rise os-rise--1" id="osTitle">Order placed<%= firstName ? ', ' + firstName : '' %>!</h1>
+      <p class="os-sub os-rise os-rise--1">Thanks for shopping with Subtlety. We've got your order.</p>
 
-    <div class="order-amount">Total Amount: ₹ <%= order.totalAmount %></div>
+      <div class="os-rise os-rise--2">
+        <span class="os-number">
+          <small>Order</small> <span id="osOrderNumber"><%= order.orderId %></span>
+          <button type="button" class="os-copy" id="osCopy" aria-label="Copy order number" title="Copy order number"><i class="far fa-copy" aria-hidden="true"></i></button>
+        </span>
+      </div>
 
-    <div class="button-container">
-      <a href="/orders/<%= order._id %>" class="text-decoration-none">
-        <button class="btn btn-outline-success btn-view transition-all">
-          <i class="fas fa-file-invoice me-2"></i> View Order Details
-        </button>
-      </a>
-      <a href="/user/home" class="text-decoration-none">
-        <button class="btn btn-success btn-continue transition-all">
-          Continue Shopping <i class="fas fa-arrow-right ms-2"></i>
-        </button>
-      </a>
-    </div>
-  </div>
+      <div class="os-summary os-rise os-rise--3">
+        <ul class="os-items">
+          <% items.forEach((item) => { %>
+          <li class="os-item">
+            <% if (item.productId.images && item.productId.images[0]) { %>
+              <img src="<%= cdnImg(item.productId.images[0], 120) %>" alt="">
+            <% } %>
+            <span class="os-item__name"><%= item.productId.name %><small>Qty <%= item.quantity %></small></span>
+            <span class="os-item__price">₹<%= Math.floor((item.price || 0) * item.quantity).toLocaleString('en-IN') %></span>
+          </li>
+          <% }) %>
+        </ul>
+        <div class="os-facts">
+          <div class="os-fact"><span>Total</span><strong class="os-total">₹<%= total.toLocaleString('en-IN') %></strong></div>
+          <div class="os-fact"><span>Payment</span><strong><%= paymentLabel %></strong></div>
+          <div class="os-fact"><span>Delivering to</span><strong><%= addressShort %></strong></div>
+        </div>
+      </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+      <p class="os-ship os-rise os-rise--4"><i class="fas fa-truck-fast" aria-hidden="true"></i> Your order will be shipped within 2–3 weeks.</p>
+
+      <div class="os-actions os-rise os-rise--4">
+        <a href="/user/shop" class="os-btn os-btn--ghost">Continue shopping</a>
+        <a href="/orders/<%= order._id %>" class="os-btn os-btn--primary">View order <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </section>
+  </main>
+
+  <%- include('../partials/User/footer') %>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('osCopy');
+      var number = document.getElementById('osOrderNumber');
+      if (!btn || !number) return;
+      btn.addEventListener('click', function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(number.textContent.trim()).then(function () {
+          btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>';
+          btn.setAttribute('aria-label', 'Copied');
+          setTimeout(function () {
+            btn.innerHTML = '<i class="far fa-copy" aria-hidden="true"></i>';
+            btn.setAttribute('aria-label', 'Copy order number');
+          }, 1500);
+        });
+      });
+    })();
+  </script>
 </body>
 
 </html>

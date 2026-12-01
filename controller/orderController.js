@@ -105,7 +105,7 @@ async getOrderSuccessPage(req, res, next) {
   try {
     const { orderId } = req.query;
     const order = await orderService.getOrderDetail(req.session.user._id, orderId);
-    res.render("user/orderSuccess", { order });
+    res.render("user/orderSuccess", { order, user: req.session.user });
   } catch (error) {
     next(error);
   }

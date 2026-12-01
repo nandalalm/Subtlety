@@ -80,7 +80,7 @@
       quiet(e.viewTransition);
       var next = e.activation && e.activation.entry && e.activation.entry.url;
       var path = next ? new URL(next).pathname : '';
-      if (!next || /^\/(auth|admin)\b/.test(path) || path === '/orders/success') {
+      if (!next || /^\/(auth|admin)\b/.test(path)) {
         e.viewTransition.skipTransition();
       }
     });
