@@ -1,78 +1,80 @@
-<div class="card-div col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 <%= product.stock === 0 ? 'out-of-stock' : '' %> mb-4" data-product-id="<%= product._id %>" data-category-id="<%= product.category?._id || product.category %>">
-    <div class="product-card h-100 shadow-sm border-0" style="border-radius: 0; overflow: hidden; background: #f4f4f4; transition: transform 0.3s ease;">
-        <a href="/user/single-product/<%= product._id %>" class="card-link text-decoration-none color-inherit" data-product-id="<%= product._id %>" data-category-id="<%= product.category?._id || product.category %>">
-            <div class="card-img-half position-relative" style="aspect-ratio: 1/1; overflow: hidden; border-radius: 0;">
-                <img src="<%= product.images[0] %>" class="card-img-top w-100 h-100" style="object-fit: cover; border-radius: 0;" alt="<%= product.name %>">
-                <% if (product.stock === 0) { %>
-                    <span class="out-of-stock-label position-absolute" style="top: 10px; right: 10px; background: rgba(255, 0, 0, 0.8); color: white; padding: 2px 8px; border-radius: 0; font-size: 10px; font-weight: bold;">Out of Stock</span>
-                <% } %>
-                <% if (bestOffer) { %>
-                    <span class="offer-badge position-absolute" style="top: 10px; left: 10px; background: rgba(40, 167, 69, 0.9); color: white; padding: 2px 8px; border-radius: 0; font-size: 10px; font-weight: bold;"><%= bestOffer.value %><%= bestOffer.offerType === 'percentage' ? '%' : '₹' %> OFF</span>
-                <% } %>
-            </div>
-            <div class="card-body p-2 mt-1" style="border-top: 1px solid #eee;">
-                <h6 class="card-title text-center mb-0 text-truncate" style="font-size: 0.9rem; font-weight: 600; color: #333;"><%= product.name %></h6>
-                
-                <div class="d-flex justify-content-between align-items-center mb-1 px-1">
-                    <% if (typeof averageRating !== 'undefined' && averageRating > 0) { %>
-                        <div class="star-rating d-flex align-items-center" style="color: #ffc107;">
-                            <div class="stars mr-1" style="display: flex; gap: 1px;">
-                                <% for(let i=1; i<=5; i++) { %>
-                                    <i class="<%= i <= Math.round(averageRating) ? 'fas' : 'far' %> fa-star" style="font-size: 0.75rem !important;"></i>
-                                <% } %>
-                            </div>
-                            <span class="text-muted font-weight-bold" style="font-size: 0.80rem;"><%= averageRating %></span>
-                        </div>
-                    <% } else { %>
-                        <div class="star-rating d-flex align-items-center" style="color: #ffc107;">
-                            <div class="stars mr-1" style="display: flex; gap: 1px;">
-                                <i class="far fa-star" style="font-size: 0.75rem !important;"></i>
-                                <i class="far fa-star" style="font-size: 0.75rem !important;"></i>
-                                <i class="far fa-star" style="font-size: 0.75rem !important;"></i>
-                                <i class="far fa-star" style="font-size: 0.75rem !important;"></i>
-                                <i class="far fa-star" style="font-size: 0.75rem !important;"></i>
-                            </div>
-                            <span class="text-muted" style="font-size: 0.80rem;">(0)</span>
-                        </div>
-                    <% } %>
+<%#
+  Product card. Locals: product, bestOffer, averageRating, cartItemMap,
+  optional showRemoveWishlist (wishlist page) and colClass (grid column classes).
+  Class names and data-* attributes are JS hooks for public/js/cartControls.js —
+  keep them when restyling. Styles: public/styles/user/product-card.css.
+%>
+<%
+  const pid = product._id.toString();
+  const categoryId = product.category?._id || product.category;
+  const isOutOfStock = product.stock === 0;
+  const cartQty = (typeof cartItemMap !== 'undefined' && cartItemMap) ? cartItemMap[pid] : 0;
+  const rating = (typeof averageRating !== 'undefined' && averageRating > 0) ? averageRating : 0;
+  const isWishlistCard = typeof showRemoveWishlist !== 'undefined' && showRemoveWishlist;
+  const columns = (typeof colClass !== 'undefined' && colClass) ? colClass : 'col-xl-3 col-lg-4 col-md-4 col-6';
+  const formatPrice = (value) => '₹' + Math.floor(value).toLocaleString('en-IN');
+  const altImage = product.images && product.images[1];
+%>
+<div class="card-div <%= columns %> <%= isOutOfStock ? 'out-of-stock' : '' %> mb-4" data-product-id="<%= pid %>" data-category-id="<%= categoryId %>">
+  <article class="p-card">
+    <div class="p-card__media card-img-half">
+      <a href="/user/single-product/<%= pid %>" class="card-link p-card__media-link" data-product-id="<%= pid %>" data-category-id="<%= categoryId %>" tabindex="-1" aria-hidden="true">
+        <img src="<%= cdnImg(product.images[0], 600) %>" class="p-card__img" alt="<%= product.name %>" loading="lazy">
+        <% if (altImage) { %>
+          <img src="<%= cdnImg(altImage, 600) %>" class="p-card__img p-card__img--alt" alt="" loading="lazy">
+        <% } %>
+      </a>
 
-                    <div class="price-container d-flex align-items-center gap-2">
-                        <% if (bestOffer) { %>
-                            <span class="old-price text-muted small text-decoration-line-through" style="color: #777 !important; font-size: 0.65rem;">₹<%= Math.floor(product.price) %></span>
-                            <span class="new-price font-weight-bold" style="color: #28a745 !important; font-size: 0.82rem;">₹<%= Math.floor(bestOffer.discountedPrice) %></span>
-                        <% } else { %>
-                            <span class="current-price font-weight-bold" style="color: #333; font-size: 0.82rem;">₹<%= Math.floor(product.price) %></span>
-                        <% } %>
-                    </div>
-                </div>
-            </div>
-        </a>
-        <div class="card-footer p-0 border-0 bg-transparent">
-            <div class="btn-group w-100 cart-controls-container" role="group" data-product-id="<%= product._id %>" data-category-id="<%= product.category?._id || product.category %>" data-stock="<%= product.stock %>" style="border-radius: 0; height: 40px;">
-                <% if (typeof cartItemMap !== 'undefined' && cartItemMap && cartItemMap[product._id.toString()]) { %>
-                    <div class="cart-quantity-controls d-flex align-items-center flex-grow-1" style="height: 100%;">
-                        <div class="d-flex align-items-center w-100" style="height: 100%; border-radius: 0; overflow: hidden; background: #212529;">
-                            <button type="button" class="btn btn-dark btn-decrement m-0 border-0" data-product-id="<%= product._id %>" style="height: 100%; border-radius: 0; border-right: 1px solid rgba(255,255,255,0.3); min-width: 40px;">−</button>
-                            <span class="quantity-display flex-grow-1 text-center" style="font-weight: bold; color: #fff;"><%= cartItemMap[product._id.toString()] %></span>
-                            <button type="button" class="btn btn-dark btn-increment m-0 border-0" data-product-id="<%= product._id %>" style="height: 100%; border-radius: 0; border-left: 1px solid rgba(255,255,255,0.3); min-width: 40px;">+</button>
-                        </div>
-                    </div>
-                <% } else { %>
-                    <button type="button" class="btn btn-dark m-0 btn-add-to-cart <%= product.stock === 0 ? 'disabled' : '' %> flex-grow-1" data-product-id="<%= product._id %>" style="border-radius: 0;">
-                        <i class="fas fa-shopping-cart"></i> Add to Cart
-                    </button>
-                <% } %>
-                
-                <% if (typeof showRemoveWishlist !== 'undefined' && showRemoveWishlist) { %>
-                    <button type="button" class="btn btn-outline-danger m-0 btn-remove-from-wishlist" data-product-id="<%= product._id %>" style="border-radius: 0;">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                <% } else { %>
-                    <button type="button" class="btn btn-outline-dark m-0 btn-add-to-wishlist" data-product-id="<%= product._id %>" style="border-radius: 0;">
-                        <i class="fas fa-heart"></i> Wishlist
-                    </button>
-                <% } %>
-            </div>
-        </div>
+      <% if (bestOffer) { %>
+        <span class="p-card__badge offer-badge">
+          <%= bestOffer.offerType === 'percentage' ? `-${bestOffer.value}%` : `₹${bestOffer.value} off` %>
+        </span>
+      <% } %>
+
+      <% if (isOutOfStock) { %>
+        <span class="out-of-stock-label">Out of stock</span>
+      <% } %>
+
+      <% if (isWishlistCard) { %>
+        <button type="button" class="btn-remove-from-wishlist p-card__wish p-card__wish--active" data-product-id="<%= pid %>" aria-label="Remove <%= product.name %> from wishlist" title="Remove from wishlist">
+          <i class="fas fa-heart" aria-hidden="true"></i>
+        </button>
+      <% } else { %>
+        <button type="button" class="btn-add-to-wishlist p-card__wish" data-product-id="<%= pid %>" aria-label="Add <%= product.name %> to wishlist" title="Add to wishlist">
+          <i class="far fa-heart" aria-hidden="true"></i>
+        </button>
+      <% } %>
+
+      <div class="p-card__actions cart-controls-container" data-product-id="<%= pid %>" data-category-id="<%= categoryId %>" data-stock="<%= product.stock %>" data-card-layout="v2">
+        <% if (cartQty) { %>
+          <div class="cart-quantity-controls p-card__stepper">
+            <button type="button" class="btn-decrement" data-product-id="<%= pid %>" aria-label="Decrease quantity">−</button>
+            <span class="quantity-display" aria-live="polite"><%= cartQty %></span>
+            <button type="button" class="btn-increment" data-product-id="<%= pid %>" aria-label="Increase quantity">+</button>
+          </div>
+        <% } else { %>
+          <button type="button" class="btn-add-to-cart p-card__add <%= isOutOfStock ? 'disabled' : '' %>" data-product-id="<%= pid %>">
+            <i class="fas fa-shopping-bag" aria-hidden="true"></i> Add to cart
+          </button>
+        <% } %>
+      </div>
     </div>
+
+    <a href="/user/single-product/<%= pid %>" class="card-link p-card__info" data-product-id="<%= pid %>" data-category-id="<%= categoryId %>">
+      <div class="p-card__row">
+        <h3 class="p-card__name" title="<%= product.name %>"><%= product.name %></h3>
+        <% if (rating) { %>
+          <span class="p-card__rating" aria-label="Rated <%= rating %> out of 5"><i class="fas fa-star" aria-hidden="true"></i><%= rating %></span>
+        <% } %>
+      </div>
+      <div class="p-card__price">
+        <% if (bestOffer) { %>
+          <span class="p-card__price-now"><%= formatPrice(bestOffer.discountedPrice) %></span>
+          <span class="p-card__price-was"><%= formatPrice(product.price) %></span>
+        <% } else { %>
+          <span class="p-card__price-now"><%= formatPrice(product.price) %></span>
+        <% } %>
+      </div>
+    </a>
+  </article>
 </div>

@@ -11,19 +11,26 @@
         </div>
     </div>
 <% } else { %>
-    <div class="row g-5" id="products-list-inner">
+    <div class="row g-4" id="products-list-inner">
         <% products.forEach(({ product, bestOffer, averageRating }) => { %>
             <%- include('productCard', { product: product, bestOffer: bestOffer, cartItemMap: cartItemMap, averageRating: averageRating }) %>
         <% }) %>
     </div>
     
-    <div id="load-more-container" class="text-center my-4 mt-5 pt-3" style="display: <%= (typeof hasMore !== 'undefined' && hasMore) ? 'block' : 'none' %>;">
-        <button id="load-more-btn" class="btn rounded-pill px-5 py-2 font-weight-bold text-white" 
-                style="background-color: #9135ED; border-color: #9135ED;"
-                onclick="loadMoreProducts()" 
+    <%
+      const total = typeof totalProducts !== 'undefined' ? totalProducts : products.length;
+      const more = typeof hasMore !== 'undefined' && hasMore;
+    %>
+    <!-- Progress + Load more (counts update in shop.ejs loadMoreProducts) -->
+    <div id="load-more-container" class="shop-more" data-total="<%= total %>">
+        <p class="shop-more__text" id="shopMoreText">
+            <% if (more) { %>Showing <strong><%= products.length %></strong> of <strong><%= total %></strong> products<% } else { %>You've seen all <strong><%= total %></strong> <%= total === 1 ? 'product' : 'products' %><% } %>
+        </p>
+        <div class="shop-more__bar" aria-hidden="true"><span id="shopMoreBar" style="width: <%= total ? Math.min(100, Math.round(products.length / total * 100)) : 100 %>%;"></span></div>
+        <button id="load-more-btn" type="button" class="shop-more__btn" onclick="loadMoreProducts()" <%= more ? '' : 'hidden' %>
                 data-current-page="<%= currPg %>"
                 data-limit="<%= typeof limit !== 'undefined' ? limit : 8 %>">
-            Load More
+            Load more <i class="fas fa-arrow-down" aria-hidden="true"></i>
         </button>
     </div>
 <% } %>

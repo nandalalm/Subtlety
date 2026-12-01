@@ -20,20 +20,17 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const showToast = (message, type = 'success') => {
-    let bgColor = "linear-gradient(to right, #3097ff, #4d64f9)"; // Default success
-    if (type === 'error') bgColor = "linear-gradient(to right, #ff416c, #ff4b2b)";
-    if (type === 'warning') bgColor = "linear-gradient(to right, #ff9800, #ffc371)";
-
+    // Styled by .subtlety-toast in /styles/base.css
     Toastify({
       text: message,
       duration: 3000,
       gravity: "bottom",
       position: "center",
-      style: {
-        background: bgColor
-      }
+      className: `subtlety-toast subtlety-toast--${type}`,
+      style: { background: 'none' }
     }).showToast();
   };
+  window.subtletyToast = showToast;
 
   const guardedJsonFetch = async (url, options) => {
     const response = await window.authAwareFetch(url, options);
@@ -309,16 +306,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingQuantityControls = container.querySelector('.cart-quantity-controls');
       const targetElement = existingCartBtn || existingQuantityControls;
 
+      // Product card (views/partials/User/productCard.ejs) — styled by product-card.css
+      if (container.dataset.cardLayout === 'v2') {
+        const isDisabled = existingCartBtn?.classList.contains('disabled');
+        const cardHtml = quantity > 0
+          ? `<div class="cart-quantity-controls p-card__stepper">
+               <button type="button" class="btn-decrement" data-product-id="${productId}" aria-label="Decrease quantity">−</button>
+               <span class="quantity-display" aria-live="polite">${quantity}</span>
+               <button type="button" class="btn-increment" data-product-id="${productId}" aria-label="Increase quantity">+</button>
+             </div>`
+          : `<button type="button" class="btn-add-to-cart p-card__add${isDisabled ? ' disabled' : ''}" data-product-id="${productId}">
+               <i class="fas fa-shopping-bag" aria-hidden="true"></i> Add to cart
+             </button>`;
+        if (targetElement) targetElement.outerHTML = cardHtml;
+        else container.insertAdjacentHTML('afterbegin', cardHtml);
+        return;
+      }
+
       let newCartHtml;
       if (quantity > 0) {
         if (isSpLayout) {
+          // Product page — styled by single-product.css
           newCartHtml = `
-            <div class="cart-quantity-controls d-flex align-items-center" style="height: 42px; width: 170px;">
-              <div class="d-flex align-items-center btn btn-dark p-0 h-100 w-100" style="border-radius: 8px; overflow: hidden;">
-                <button type="button" class="btn btn-dark btn-decrement m-0 border-0 h-100" data-product-id="${productId}" style="border-radius: 0; border-right: 1px solid rgba(255,255,255,0.3); min-width: 40px;">−</button>
-                <span class="quantity-display flex-grow-1 text-center font-weight-bold" style="font-size: 1rem; color: #fff; min-width: 40px;">${quantity}</span>
-                <button type="button" class="btn btn-dark btn-increment m-0 border-0 h-100" data-product-id="${productId}" style="border-radius: 0; border-left: 1px solid rgba(255,255,255,0.3); min-width: 40px;">+</button>
-              </div>
+            <div class="cart-quantity-controls pdp-stepper">
+              <button type="button" class="btn-decrement" data-product-id="${productId}" aria-label="Decrease quantity">−</button>
+              <span class="quantity-display" aria-live="polite">${quantity}</span>
+              <button type="button" class="btn-increment" data-product-id="${productId}" aria-label="Increase quantity">+</button>
             </div>`;
         } else {
           newCartHtml = `
@@ -333,8 +346,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         if (isSpLayout) {
           newCartHtml = `
-            <button class="btn btn-dark btn-add-to-cart font-weight-bold" data-product-id="${productId}" style="height: 42px; border-radius: 8px; width: 170px;">
-              <i class="fas fa-shopping-cart mr-1"></i> Add To Cart
+            <button type="button" class="btn-add-to-cart pdp-add" data-product-id="${productId}">
+              <i class="fas fa-shopping-bag" aria-hidden="true"></i> Add to cart
             </button>`;
         } else if (isInBtnGroup) {
           newCartHtml = `

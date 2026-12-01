@@ -2,143 +2,68 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
-  <title>Explore Our Products - SUBTLETY</title>
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Shop - SUBTLETY</title>
   <link rel="stylesheet" href="/styles/user/home.css">
   <link rel="stylesheet" href="/styles/shared/tables.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
   <style>
-    .out-of-stock { opacity: 0.6; }
-    .out-of-stock-label {
-      position: absolute; top: 10px; right: 10px;
-      background-color: red; color: white;
-      padding: 5px 10px; border-radius: 4px;
-      font-size: 12px; font-weight: bold;
-    }
-    .offer-badge {
-      position: absolute; top: 10px; left: 10px;
-      background-color: #28a745; color: white;
-      padding: 5px 10px; border-radius: 4px;
-      font-size: 12px; font-weight: bold;
-    }
-    .original-price { text-decoration: line-through; color: #6c757d; font-size: 0.9em; }
-    .discounted-price { color: #28a745; font-weight: bold; }
-    /* Shop filter bar */
-    .shop-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-      margin-bottom: 20px;
-      background-color: #f8f9fa;
-      padding: 14px 16px;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-    }
-    .shop-filter-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #6c757d;
-      margin-bottom: 4px;
-    }
-    .shop-filter-item {
-      min-width: 200px;
-      flex: 1 1 220px;
-      max-width: 280px;
-    }
-    .shop-filter-actions {
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      margin-left: auto;
-      flex: 0 0 auto;
-    }
-    .shop-clear-all-btn {
-      height: 44px;
-      min-width: 120px;
-      padding: 0 18px;
-      border: 1px solid #cfd4da;
-      background: #e9ecef;
-      color: #495057;
-      border-radius: 8px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      line-height: 1;
-      white-space: nowrap;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-    .shop-clear-all-btn:hover {
-      background: #dee2e6;
-      border-color: #c2c8cf;
-      color: #343a40;
-    }
-    .shop-clear-all-btn:focus {
-      outline: none;
-      box-shadow: none;
-    }
-    
-    /* Shop Search Responsiveness */
-    #search {
-        height: 44px;
-        width: 350px;
-        background: transparent !important;
-        color: white !important;
-        border: 1px solid white !important;
-        border-radius: 5px 0 0 5px !important;
-        padding: 10px;
-        padding-right: 35px;
-        transition: width 0.3s;
-    }
-    #search:focus {
-        background: transparent !important;
-        box-shadow: none !important;
-        outline: none !important;
-    }
-    #search-btn {
-        background-color: #9135ED !important;
-        color: white !important;
-        border-radius: 0 5px 5px 0 !important;
-        height: 44px;
-        border: 1px solid #9135ED !important;
-        padding: 0 25px;
-        font-weight: 500;
-        margin-left: 2px;
-    }
+    body { background-color: var(--color-bg) !important; }
 
-    @media(max-width: 930px) {
-        #search { width: 250px; }
-    }
-    @media(max-width: 576px) {
-        #search { width: 155px; padding: 8px; padding-right: 25px; }
-        #search-btn { padding: 0 15px; }
-        .shop-filter-bar {
-          align-items: stretch;
-        }
-        .shop-filter-item {
-          min-width: 100%;
-          max-width: 100%;
-        }
-        .shop-filter-actions {
-          margin-left: 0;
-          width: 100%;
-          justify-content: stretch;
-        }
-        .shop-clear-all-btn { width: 100%; }
-    }
+    /* Load more: count, progress bar, outline button */
+    .shop-more { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 2.5rem auto 0; max-width: 320px; text-align: center; }
+    .shop-more__text { margin: 0; font-size: .9rem; color: var(--color-text-muted); }
+    .shop-more__text strong { color: var(--color-ink); font-weight: 600; }
+    .shop-more__bar { width: 100%; height: 4px; overflow: hidden; border-radius: 999px; background: #e4e4e7; }
+    .shop-more__bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-brand); transition: width 500ms var(--ease-out); }
+    .shop-more__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; margin-top: 6px; padding: 0 30px; border: 1px solid var(--color-ink); border-radius: 999px; background: transparent; color: var(--color-ink); font-size: .92rem; font-weight: 500; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+    .shop-more__btn:hover { background: var(--color-ink); color: #fff; }
+    .shop-more__btn i { font-size: .8rem; transition: transform var(--duration-fast) var(--ease-out); }
+    .shop-more__btn:hover i { transform: translateY(2px); }
+    .shop-more__btn:focus { outline: none; }
+    .shop-more__btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+    .shop-more__btn.is-loading { pointer-events: none; opacity: .7; }
+    .shop-more__btn[hidden] { display: none; }
 
-    @media (min-width: 577px) and (max-width: 991px) {
-      .shop-filter-actions {
-        margin-left: 0;
-      }
+    .shop-head { padding: calc(var(--nav-height) + 1.75rem) 0 0; }
+    .shop-breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--color-text-muted); }
+    .shop-breadcrumb a { color: var(--color-text-muted); }
+    .shop-breadcrumb a:hover { color: var(--color-ink); text-decoration: none; }
+    .shop-breadcrumb i { font-size: .6rem; opacity: .6; }
+    .shop-breadcrumb [aria-current] { color: var(--color-ink); }
+    .shop-title { margin: 1rem 0 .25rem; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -.02em; color: var(--color-ink); }
+    .shop-sub { margin: 0; font-size: .95rem; color: var(--color-text-muted); }
+
+    .shop-search-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 1rem; padding: 6px 8px 6px 14px; border-radius: var(--radius-pill); background: var(--color-brand-soft); color: var(--color-ink); font-size: .88rem; }
+    .shop-search-note[hidden] { display: none; }
+    .shop-search-note strong { font-weight: 600; }
+    .shop-search-note button { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(255,255,255,.8); color: var(--color-text-muted); cursor: pointer; }
+    .shop-search-note button:hover { color: var(--color-ink); }
+
+    /* Toolbar: category chips + sort */
+    .shop-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 1.5rem; padding: 14px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+    .shop-chips { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .shop-chips::-webkit-scrollbar { display: none; }
+    .shop-chip { flex-shrink: 0; height: 38px; padding: 0 18px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text); font-size: .88rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+    .shop-chip:hover { border-color: rgba(var(--color-brand-rgb), .45); color: var(--color-brand); }
+    .shop-chip:focus { outline: none; }
+    .shop-chip:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+    .shop-chip.is-active { border-color: var(--color-brand); background: var(--color-brand); color: #fff; }
+
+    .shop-toolbar__right { display: flex; flex-shrink: 0; align-items: center; gap: 10px; }
+    .shop-sort-label { margin: 0; font-size: .85rem; color: var(--color-text-muted); white-space: nowrap; }
+    .shop-toolbar .filter-sort-pill { width: 210px; }
+    .shop-clear-all-btn { height: 38px; padding: 0 14px; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-muted); font-size: .85rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .shop-clear-all-btn:hover { color: var(--color-danger); background: #fff1f1; }
+    .shop-clear-all-btn:focus { outline: none; }
+    .shop-clear-all-btn:focus-visible { outline: 2px solid var(--color-brand); }
+
+    @media (max-width: 767.98px) {
+      .shop-head { padding-top: calc(var(--nav-height) + 1rem); }
+      .shop-toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .shop-toolbar__right { justify-content: space-between; }
+      .shop-toolbar .filter-sort-pill { flex: 1; width: auto; }
+      .shop-sort-label { display: none; }
     }
   </style>
 </head>
@@ -146,79 +71,60 @@
 <body>
   <%- include('../partials/User/navBar') %>
 
-  <section style="height: 380px !important;" class="hero-section text-center py-5" style="background-color: black;">
+  <section class="shop-head">
     <div class="container">
-      <h1 style="color: #9135ED;" class="pt-5">Explore Our Products</h1>
-      <div class="search-bar mt-4 text-center">
-        <div class="d-inline-flex align-items-center" style="position: relative;">
-            <div style="position: relative;">
-                <input type="text" placeholder="Search for Merch.." value="<%= search || '' %>" id="search" name="search" />
-                
-                <span id="clearSearchBtn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: rgba(255,255,255,0.7); z-index: 10; display: <%= (search && search.trim()) ? 'block' : 'none' %>;" 
-                      onclick="document.getElementById('search').value=''; this.style.display='none'; clearAjaxFilter('product-grid', 'search', 'user/shop')" title="Clear search">
-                    <i class="fas fa-times"></i>
-                </span>
-            </div>
-            <button type="button" id="search-btn" class="btn">Search</button>
+      <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+        <a href="/user/home">Home</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <span aria-current="page">Shop</span>
+      </nav>
+      <h1 class="shop-title">Shop all</h1>
+      <p class="shop-sub">Anime shirts, keychains, desk mats and more. Free delivery on orders over ₹600.</p>
+
+      <div class="shop-search-note" id="shopSearchNote" <%= (search && search.trim()) ? '' : 'hidden' %>>
+        <span>Results for <strong id="shopSearchTerm">“<%= search || '' %>”</strong></span>
+        <button type="button" onclick="clearShopSearch()" aria-label="Clear search" title="Clear search"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="shop-toolbar">
+        <div class="shop-chips" id="shopChips" aria-label="Filter by category">
+          <button type="button" class="shop-chip <%= !category || category === 'all' ? 'is-active' : '' %>" data-cat="all" aria-pressed="<%= !category || category === 'all' %>">All</button>
+          <% categories.forEach(cat => { %>
+          <button type="button" class="shop-chip <%= category === cat._id.toString() ? 'is-active' : '' %>" data-cat="<%= cat._id %>" aria-pressed="<%= category === cat._id.toString() %>"><%= cat.name %></button>
+          <% }) %>
+        </div>
+
+        <!-- Category state for the filter script; the chips above drive it -->
+        <select id="categorySelect" class="d-none" aria-hidden="true" tabindex="-1">
+          <option value="all" <%= category === 'all' || !category ? 'selected' : '' %>>All</option>
+          <% categories.forEach(cat => { %>
+          <option value="<%= cat._id %>" <%= category === cat._id.toString() ? 'selected' : '' %>><%= cat.name %></option>
+          <% }) %>
+        </select>
+
+        <div class="shop-toolbar__right">
+          <button type="button" id="shopClearAllBtn" class="shop-clear-all-btn"
+            style="display: <%= (search && search.trim()) || (sort && sort !== 'latest') || (category && category !== 'all') ? 'inline-flex' : 'none' %>;"
+            onclick="clearAllShopFilters()">Clear all</button>
+          <label for="shopSortSelect" class="shop-sort-label">Sort by</label>
+          <div class="filter-sort-pill">
+            <select id="shopSortSelect" onchange="applyAjaxFilter('product-grid', 'sort', this.value, 'user/shop'); document.getElementById('clearShopSortBtn').style.display=this.value!=='latest'?'flex':'none';">
+              <option value="latest" <%= !sort || sort === 'latest' ? 'selected' : '' %>>Latest arrivals</option>
+              <option value="priceLowToHigh" <%= sort === 'priceLowToHigh' ? 'selected' : '' %>>Price: low to high</option>
+              <option value="priceHighToLow" <%= sort === 'priceHighToLow' ? 'selected' : '' %>>Price: high to low</option>
+              <option value="aToZ" <%= sort === 'aToZ' ? 'selected' : '' %>>Name: A to Z</option>
+              <option value="zToA" <%= sort === 'zToA' ? 'selected' : '' %>>Name: Z to A</option>
+            </select>
+            <button id="clearShopSortBtn" type="button" class="sort-clear-inner" title="Clear sort"
+              style="display:<%= (sort && sort !== 'latest') ? 'flex' : 'none' %>;"
+              onclick="clearAjaxFilter('product-grid', 'sort', 'user/shop'); this.style.display='none'; document.getElementById('shopSortSelect').value='latest';">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <div class="container">
-    <!-- Filter Bar -->
-    <div class="shop-filter-bar mt-3">
-
-      <!-- Filter by Category -->
-      <div class="shop-filter-item">
-        <div class="shop-filter-label"><i class="fas fa-filter mr-1"></i>Category</div>
-        <div class="filter-sort-pill">
-          <select id="categorySelect" onchange="applyAjaxFilter('product-grid', 'category', this.value, 'user/shop'); document.getElementById('clearCategoryBtn').style.display=this.value!=='all'?'flex':'none';">
-            <option value="all" <%= category === 'all' || !category ? 'selected' : '' %>>All Categories</option>
-            <% categories.forEach(cat => { %>
-            <option value="<%= cat._id %>" <%= category === cat._id.toString() ? 'selected' : '' %>><%= cat.name %></option>
-            <% }) %>
-          </select>
-          <button id="clearCategoryBtn" type="button" class="sort-clear-inner" title="Clear category"
-            style="display:<%= (category && category !== 'all') ? 'flex' : 'none' %>;"
-            onclick="clearAjaxFilter('product-grid', 'category', 'user/shop'); this.style.display='none'; document.getElementById('categorySelect').value='all';">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Sort By -->
-      <div class="shop-filter-item">
-        <div class="shop-filter-label"><i class="fas fa-sort mr-1"></i>Sort by</div>
-        <div class="filter-sort-pill">
-          <select id="shopSortSelect" onchange="applyAjaxFilter('product-grid', 'sort', this.value, 'user/shop'); document.getElementById('clearShopSortBtn').style.display=this.value!=='latest'?'flex':'none';">
-            <option value="latest" <%= !sort || sort === 'latest' ? 'selected' : '' %>>Latest Arrivals</option>
-            <option value="priceLowToHigh" <%= sort === 'priceLowToHigh' ? 'selected' : '' %>>Price: Low to High</option>
-            <option value="priceHighToLow" <%= sort === 'priceHighToLow' ? 'selected' : '' %>>Price: High to Low</option>
-            <option value="aToZ" <%= sort === 'aToZ' ? 'selected' : '' %>>A → Z</option>
-            <option value="zToA" <%= sort === 'zToA' ? 'selected' : '' %>>Z → A</option>
-          </select>
-          <button id="clearShopSortBtn" type="button" class="sort-clear-inner" title="Clear sort"
-            style="display:<%= (sort && sort !== 'latest') ? 'flex' : 'none' %>;"
-            onclick="clearAjaxFilter('product-grid', 'sort', 'user/shop'); this.style.display='none'; document.getElementById('shopSortSelect').value='latest';">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="shop-filter-actions">
-        <button
-          type="button"
-          id="shopClearAllBtn"
-          class="shop-clear-all-btn"
-          style="display: <%= (search && search.trim()) || (sort && sort !== 'latest') || (category && category !== 'all') ? 'inline-flex' : 'none' %>;"
-          onclick="clearAllShopFilters()">
-          Clear All
-        </button>
-      </div>
-
-    </div>
-
     <!-- AJAX Target Container -->
     <div id="product-grid" class="mt-4 mb-5 pb-5">
         <%- include('../partials/User/productGrid') %>
@@ -227,11 +133,7 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="https://code.jquery.com/jquery-3.5.2.slim.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
   <script src="/js/cartControls.js"></script>
-  <script src="/js/ajaxTable.js"></script>
   <script>
     let currentPage = 1;
     const itemsPerPage = 8;
@@ -242,7 +144,8 @@
 
       currentPage++;
       btn.disabled = true;
-      btn.innerHTML = 'Loading...';
+      btn.classList.add('is-loading');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading';
 
       const url = new URL(window.location.href);
       url.searchParams.set('ajax', 'true');
@@ -264,18 +167,34 @@
         // For simplicity, let's assume if we get < 8 items, there's no more.
         // But a better way is to have the controller return a 'hasMore' flag in a header.
         const hasMore = response.headers.get('X-Has-More') === 'true';
-        const loadMoreContainer = document.getElementById('load-more-container');
-        if (!hasMore && loadMoreContainer) {
-          loadMoreContainer.style.display = 'none';
-        }
+        updateShopProgress(hasMore);
       } catch (error) {
         console.error('Error loading more products:', error);
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = 'Load More';
+          btn.classList.remove('is-loading');
+          btn.innerHTML = 'Load more <i class="fas fa-arrow-down" aria-hidden="true"></i>';
         }
       }
+    }
+
+    // "Showing X of Y" text, progress bar and button visibility
+    function updateShopProgress(hasMore) {
+      const box = document.getElementById('load-more-container');
+      if (!box) return;
+      const total = parseInt(box.dataset.total, 10) || 0;
+      const shown = document.querySelectorAll('#products-list-inner .card-div').length;
+      const text = document.getElementById('shopMoreText');
+      const bar = document.getElementById('shopMoreBar');
+      const btn = document.getElementById('load-more-btn');
+      if (text) {
+        text.innerHTML = hasMore
+          ? 'Showing <strong>' + shown + '</strong> of <strong>' + total + '</strong> products'
+          : "You've seen all <strong>" + total + '</strong> ' + (total === 1 ? 'product' : 'products');
+      }
+      if (bar) bar.style.width = (total ? Math.min(100, Math.round(shown / total * 100)) : 100) + '%';
+      if (btn) btn.hidden = !hasMore;
     }
 
     // Override the generic applyAjaxFilter for this page to maintain the current limit
@@ -289,17 +208,11 @@
 
       if (value === '' || value === 'all') {
         url.searchParams.delete(param);
-        if (param === 'search') {
-          const clearBtn = document.getElementById('clearSearchBtn');
-          if (clearBtn) clearBtn.style.display = 'none';
-        }
       } else {
         url.searchParams.set(param, value);
-        if (param === 'search') {
-          const clearBtn = document.getElementById('clearSearchBtn');
-          if (clearBtn) clearBtn.style.display = 'block';
-        }
       }
+      if (param === 'search') updateSearchNote(value);
+      if (param === 'category') syncCategoryChips(value || 'all');
       
       // Reset page to 1 but keep the total limit loaded so far
       url.searchParams.set('page', '1');
@@ -311,8 +224,30 @@
       updateClearAllButtonVisibility();
     };
 
+    function updateSearchNote(value) {
+      const note = document.getElementById('shopSearchNote');
+      const term = document.getElementById('shopSearchTerm');
+      if (!note || !term) return;
+      term.textContent = '\u201C' + value + '\u201D';
+      note.hidden = !value;
+    }
+
+    function syncCategoryChips(value) {
+      document.querySelectorAll('#shopChips .shop-chip').forEach((chip) => {
+        const active = chip.dataset.cat === value;
+        chip.classList.toggle('is-active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    window.clearShopSearch = function() {
+      const searchInput = document.getElementById('navSearchInput');
+      if (searchInput) searchInput.value = '';
+      applyAjaxFilter('product-grid', 'search', '', 'user/shop');
+    };
+
     function updateClearAllButtonVisibility() {
-      const searchInput = document.getElementById('search');
+      const searchInput = document.getElementById('navSearchInput');
       const sortSelect = document.getElementById('shopSortSelect');
       const categorySelect = document.getElementById('categorySelect');
       const clearAllBtn = document.getElementById('shopClearAllBtn');
@@ -327,7 +262,7 @@
     }
 
     window.clearAllShopFilters = function() {
-      const searchInput = document.getElementById('search');
+      const searchInput = document.getElementById('navSearchInput');
       const clearSearchBtn = document.getElementById('clearSearchBtn');
       const sortSelect = document.getElementById('shopSortSelect');
       const clearSortBtn = document.getElementById('clearShopSortBtn');
@@ -351,23 +286,30 @@
       const newUrl = `${url.pathname}${url.search}`;
       refreshTable('product-grid', newUrl);
       window.history.pushState({}, '', newUrl);
+      updateSearchNote('');
+      syncCategoryChips('all');
       updateClearAllButtonVisibility();
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      const searchButton = document.getElementById('search-btn');
-      const searchInput = document.getElementById('search');
+      // Category chips
+      document.querySelectorAll('#shopChips .shop-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const value = chip.dataset.cat;
+          const select = document.getElementById('categorySelect');
+          if (select) select.value = value;
+          applyAjaxFilter('product-grid', 'category', value, 'user/shop');
+        });
+      });
 
-      if (searchButton && searchInput) {
-        searchButton.addEventListener('click', () => {
-          applyAjaxFilter('product-grid', 'search', searchInput.value.trim(), 'user/shop');
+      // Navbar search filters the grid in place on this page
+      const navSearchForm = document.getElementById('navSearchForm');
+      const navSearchInput = document.getElementById('navSearchInput');
+      if (navSearchForm && navSearchInput) {
+        navSearchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          applyAjaxFilter('product-grid', 'search', navSearchInput.value.trim(), 'user/shop');
         });
-        searchInput.addEventListener('keypress', (e) => {
-          if (e.key === 'Enter') {
-            applyAjaxFilter('product-grid', 'search', searchInput.value.trim(), 'user/shop');
-          }
-        });
-        searchInput.addEventListener('input', updateClearAllButtonVisibility);
       }
 
       updateClearAllButtonVisibility();
