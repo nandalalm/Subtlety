@@ -105,7 +105,7 @@
 .filter-select {
     border-radius: 20px !important;
     padding: 5px 15px !important;
-    border: 1px solid #9135ED !important;
+    border: 1px solid var(--color-brand, #9135ED) !important;
     height: 40px;
     cursor: pointer;
 }
@@ -124,7 +124,7 @@
 }
 
 .unified-search:focus-within {
-    border-color: #9135ED;
+    border-color: var(--color-brand, #9135ED);
     box-shadow: 0 0 0 3px rgba(145, 53, 237, 0.1);
 }
 
@@ -157,7 +157,7 @@
 }
 
 .unified-search-clear:hover {
-    color: #9135ED;
+    color: var(--color-brand, #9135ED);
 }
 
 .unified-search-clear:focus {
@@ -167,7 +167,7 @@
 
 .unified-search-btn {
     border: none;
-    background: #9135ED;
+    background: var(--color-brand, #9135ED);
     color: #fff;
     padding: 0 18px;
     cursor: pointer;
@@ -182,7 +182,7 @@
 }
 
 .unified-search-btn:hover {
-    background: #7a2bc7;
+    background: var(--color-brand-hover, #7a2bc7);
 }
 
 .unified-search-btn:focus {
@@ -203,7 +203,7 @@
 }
 
 .filter-sort-pill:focus-within {
-    border-color: #9135ED;
+    border-color: var(--color-brand, #9135ED);
 }
 
 .filter-sort-pill select {
@@ -223,7 +223,7 @@
 .sort-clear-inner {
     border: none;
     background: transparent;
-    color: #9135ED;
+    color: var(--color-brand, #9135ED);
     padding: 0 12px 0 4px;
     cursor: pointer;
     display: flex;
@@ -235,7 +235,7 @@
 }
 
 .sort-clear-inner:hover {
-    color: #7a2bc7;
+    color: var(--color-brand-hover, #7a2bc7);
 }
 
 .sort-clear-inner:focus {
@@ -254,7 +254,7 @@
 .clear-filter-icon {
     position: absolute;
     right: 15px;
-    color: #9135ED;
+    color: var(--color-brand, #9135ED);
     cursor: pointer;
     font-size: 1rem;
     z-index: 5;
@@ -370,7 +370,7 @@
     padding: 20px;
     margin-bottom: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    border-left: 5px solid #9135ED;
+    border-left: 5px solid var(--color-brand, #9135ED);
     width: 100%;
     height: 100%;
     border-top: 1px solid #f0f0f0;
@@ -705,7 +705,7 @@
     padding: 0 12px;
     font-weight: 700;
     font-size: 0.95rem;
-    color: #9135ED;
+    color: var(--color-brand, #9135ED);
 }
 
 .pagination .btn-pagination {
@@ -715,14 +715,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    border: 1.5px solid #9135ED;
-    color: #9135ED;
+    border: 1.5px solid var(--color-brand, #9135ED);
+    color: var(--color-brand, #9135ED);
     background: white;
     transition: all 0.2s ease;
 }
 
 .pagination .btn-pagination:hover:not(.disabled) {
-    background-color: #9135ED !important;
+    background-color: var(--color-brand, #9135ED) !important;
     color: white !important;
     box-shadow: 0 4px 10px rgba(145, 53, 237, 0.2);
 }

@@ -57,7 +57,7 @@ body.swal2-height-auto {
 .sidebar .sidebar-header h3 {
     font-weight: 700;
     letter-spacing: 1px;
-    color: #9135ED !important;
+    color: var(--color-brand, #9135ED) !important;
     font-size: 1.5rem;
 }
 
@@ -87,7 +87,7 @@ body.swal2-height-auto {
 
 .sidebar .sidebar-item:hover {
     background: rgba(145, 53, 237, 0.05);
-    color: #9135ED;
+    color: var(--color-brand, #9135ED);
     border-left-color: rgba(145, 53, 237, 0.3);
 }
 
@@ -96,9 +96,9 @@ body.swal2-height-auto {
 }
 
 .sidebar .sidebar-item.active {
-    background: #9135ED;
+    background: var(--color-brand, #9135ED);
     color: #ffffff;
-    border-left-color: #9135ED;
+    border-left-color: var(--color-brand, #9135ED);
 }
 
 .sidebar .sidebar-item.bg-transparent {
@@ -158,7 +158,7 @@ body.swal2-height-auto {
 }
 
 .navbar .btn-dark:hover {
-    background-color: #9135ED;
+    background-color: var(--color-brand, #9135ED);
     transform: rotate(90deg);
 }
 
@@ -422,7 +422,7 @@ body.swal2-height-auto {
 }
 
 #timeframeSelect:focus {
-    border-color: #9135ED;
+    border-color: var(--color-brand, #9135ED);
     box-shadow: none;
     outline: none;
 }
