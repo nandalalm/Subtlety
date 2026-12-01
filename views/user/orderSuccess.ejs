@@ -7,12 +7,13 @@
   <style>
     body { background-color: var(--color-bg) !important; }
 
+    /* No footer here: the card sits centred on the screen */
     .os-page {
       min-height: calc(100vh / var(--page-zoom, 1));
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      padding: calc(var(--nav-height) + 3rem) 16px 6rem;
+      padding: calc(var(--nav-height) + 2rem) 16px 3rem;
     }
 
     .os-card {
@@ -212,7 +213,7 @@
     .os-btn i { font-size: 0.85rem; }
 
     @media (max-width: 575.98px) {
-      .os-page { padding-top: calc(var(--nav-height) + 1.5rem); padding-bottom: 4rem; }
+      .os-page { align-items: flex-start; padding-top: calc(var(--nav-height) + 1.5rem); padding-bottom: 2.5rem; }
       .os-card { padding: 32px 18px 24px; border-radius: 20px; }
       .os-facts { grid-template-columns: 1fr; }
       .os-fact { border-left: none; border-top: 1px solid var(--color-border); }
@@ -288,8 +289,6 @@
       </div>
     </section>
   </main>
-
-  <%- include('../partials/User/footer') %>
 
   <script>
     (function () {
