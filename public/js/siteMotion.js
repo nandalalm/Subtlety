@@ -32,7 +32,7 @@
       var y = window.scrollY;
       var delta = y - lastY;
 
-      if (y <= nav.offsetHeight) {
+      if (y <= nav.getBoundingClientRect().height) {
         nav.classList.remove('nav-hidden');
       } else if (Math.abs(delta) >= THRESHOLD) {
         if (delta > 0 && !navLocked()) {

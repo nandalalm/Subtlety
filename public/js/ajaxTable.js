@@ -54,7 +54,7 @@ function scrollToListTop(containerId) {
     if (!container) return;
 
     const nav = document.querySelector('.header-nav, .navbar.fixed-top');
-    const offset = (nav ? nav.offsetHeight : 0) + 16;
+    const offset = (nav ? nav.getBoundingClientRect().height : 0) + 16;
     const target = Math.max(0, container.getBoundingClientRect().top + window.scrollY - offset);
 
     // Only scroll up; if the list top is already visible, leave the page alone

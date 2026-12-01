@@ -97,7 +97,7 @@
         return;
       }
       // Leave room for the bar, which slides back in when scrolling up
-      var offset = -(document.querySelector('.header-nav').offsetHeight + 16);
+      var offset = -(document.querySelector('.header-nav').getBoundingClientRect().height + 16);
       if (lenis) lenis.scrollTo(target, { offset: offset });
       else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
     }
@@ -131,8 +131,10 @@
       sectionLinks.forEach(function (l) {
         var el = document.getElementById(l.dataset.section);
         if (!el) return;
-        var top = el.getBoundingClientRect().top + window.scrollY;
-        if (line >= top && line < top + el.offsetHeight) current = l;
+        // Use on-screen measurements only (correct under the large-screen zoom)
+        var rect = el.getBoundingClientRect();
+        var top = rect.top + window.scrollY;
+        if (line >= top && line < top + rect.height) current = l;
       });
       setActive(current);
     }

@@ -5,7 +5,7 @@
   <title>Order details - SUBTLETY</title>
   <style>
     body { background-color: var(--color-bg) !important; }
-    .orderDetails { min-height: 100vh; padding: calc(var(--nav-height) + 1.75rem) 0 7rem; }
+    .orderDetails { min-height: calc(100vh / var(--page-zoom, 1)); padding: calc(var(--nav-height) + 1.75rem) 0 7rem; }
     .od-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--color-text-muted); }
     .od-breadcrumb a { color: var(--color-text-muted); }
     .od-breadcrumb a:hover { color: var(--color-ink); text-decoration: none; }

@@ -10,7 +10,7 @@ body {
 }
 
 .profile-section {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1));
   padding: calc(var(--nav-height) + 1.75rem) 0 7rem;
 }
 

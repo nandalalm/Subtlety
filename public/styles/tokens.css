@@ -50,3 +50,27 @@
   /* Layout */
   --nav-height: 64px;
 }
+
+/*
+ * Large monitors: scale the whole page up so it looks like it does on a
+ * laptop, only bigger, instead of a small 1440px-wide column floating in empty
+ * space. Effective layout width stays roughly 1600–2200px.
+ *   1800px+  → 1.125×   (e.g. 1920 wide behaves like ~1700)
+ *   2100px+  → 1.25×
+ *   2400px+  → 1.4×     (e.g. 2560 wide behaves like ~1830)
+ *   3000px+  → 1.75×    (e.g. 3840 / 4K behaves like ~2190)
+ * Anything sized to the screen height uses calc(100vh / var(--page-zoom))
+ * so full-height areas still fit exactly.
+ */
+:root {
+  --page-zoom: 1;
+}
+
+@media (min-width: 1800px) { :root { --page-zoom: 1.125; } }
+@media (min-width: 2100px) { :root { --page-zoom: 1.25; } }
+@media (min-width: 2400px) { :root { --page-zoom: 1.4; } }
+@media (min-width: 3000px) { :root { --page-zoom: 1.75; } }
+
+html {
+  zoom: var(--page-zoom);
+}

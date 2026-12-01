@@ -6,7 +6,7 @@
 
 body.auth-page {
   display: block;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1));
   margin: 0;
   padding: 0;
   background: var(--color-surface);
@@ -18,14 +18,14 @@ body.auth-page {
 .auth-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1));
 }
 
 /* ---------- Brand panel ---------- */
 .auth-aside {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: calc(100vh / var(--page-zoom, 1));
   display: flex;
   flex-direction: column;
   justify-content: space-between;

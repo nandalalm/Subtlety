@@ -5,7 +5,7 @@ body {
 }
 
 .single-product-section {
-  min-height: calc(100vh - 220px);
+  min-height: calc(100vh / var(--page-zoom, 1) - 220px);
   padding: calc(var(--nav-height) + 1.75rem) 0 2rem;
 }
 
@@ -663,7 +663,7 @@ body {
 
 /* ---------- Empty / unavailable states ---------- */
 .single-product-state {
-  min-height: calc(100vh - 260px);
+  min-height: calc(100vh / var(--page-zoom, 1) - 260px);
   display: flex;
   align-items: center;
   justify-content: center;

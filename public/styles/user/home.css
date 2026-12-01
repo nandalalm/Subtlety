@@ -14,7 +14,7 @@ body {
   background-color: var(--color-dark);
   display: flex;
   align-items: center;
-  height: 55vh;
+  height: calc(55vh / var(--page-zoom, 1));
 }
 
 .hero-section h1 {
