@@ -1,5 +1,6 @@
 import express from "express";
 import compression from "compression";
+import { execSync } from "child_process";
 import path from "path";
 import session from "express-session";
 import passport from "passport";
@@ -41,6 +42,14 @@ connectDB();
 
 app.set("view engine", "ejs");
 app.locals.cdnImg = cdnImg; // resized Cloudinary images in views (utils/imageUrl.js)
+// Version added to CSS/JS links (?v=...) so each deploy busts browser caches
+app.locals.assetV = (() => {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return Date.now().toString(36);
+  }
+})();
 app.set("views", path.join(process.cwd(), "views"));
 
 app.use(logger);
@@ -50,15 +59,23 @@ app.use(compression());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-// Static files: images and fonts rarely change, so browsers keep them for
-// 30 days. CSS/JS keep the same names after edits, so they're only cached
-// for an hour (ETags still make re-checks cheap) to avoid stale styles after a deploy.
-const ONE_HOUR = 60 * 60;
-const THIRTY_DAYS = 30 * 24 * ONE_HOUR;
+// Static files.
+// - Images and fonts: cached 30 days.
+// - CSS/JS: every link carries ?v=<assetV> (the current git commit, set above),
+//   so in production they're cached 30 days and a deploy changes the URL.
+//   Without a version, or in development, browsers re-check every time (cheap 304s),
+//   so local CSS edits show up on refresh.
+const THIRTY_DAYS = 30 * 24 * 60 * 60;
+const isProduction = process.env.NODE_ENV === "production";
 app.use(express.static(path.join(process.cwd(), "public"), {
   setHeaders(res, filePath) {
-    const long = /\.(png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf)$/i.test(filePath);
-    res.setHeader("Cache-Control", `public, max-age=${long ? THIRTY_DAYS : ONE_HOUR}`);
+    if (/\.(png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", `public, max-age=${THIRTY_DAYS}`);
+    } else if (isProduction && res.req && res.req.query && res.req.query.v) {
+      res.setHeader("Cache-Control", `public, max-age=${THIRTY_DAYS}, immutable`);
+    } else {
+      res.setHeader("Cache-Control", "no-cache");
+    }
   }
 }));
 

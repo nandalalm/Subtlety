@@ -276,3 +276,48 @@ body.swal2-height-auto {
     navigation: none;
   }
 }
+
+/*
+ * Smooth first paint (script in partials/User/head.ejs adds .js-anim, then
+ * .is-ready once the font is available). Without that script nothing is hidden.
+ */
+.js-anim body {
+  opacity: 0;
+}
+
+.js-anim.is-ready body {
+  opacity: 1;
+  transition: opacity 400ms ease-out;
+}
+
+/* Product photos fade in when downloaded (grey placeholder behind them) */
+.js-anim :is(
+  .p-card__img:not(.p-card__img--alt),
+  .home-hero__tile img,
+  .cat-pill__img img,
+  #mainImage,
+  .pdp-thumb img,
+  .ord-thumb__cell img,
+  .od-item__img,
+  .review-card__product img
+) {
+  transition: opacity 500ms ease-out, transform 600ms var(--ease-out);
+}
+
+.js-anim :is(
+  .p-card__img:not(.p-card__img--alt),
+  .home-hero__tile img,
+  .cat-pill__img img,
+  #mainImage,
+  .pdp-thumb img,
+  .ord-thumb__cell img,
+  .od-item__img,
+  .review-card__product img
+):not(.is-loaded) {
+  opacity: 0;
+}
+
+/* Safety net: never leave the page itself hidden */
+.js-anim.anim-done body {
+  opacity: 1;
+}

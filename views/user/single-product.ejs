@@ -5,7 +5,7 @@
   <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
   <title><%= product.name %> - SUBTLETY</title>
-  <link rel="stylesheet" href="/styles/user/single-product.css">
+  <link rel="stylesheet" href="/styles/user/single-product.css?v=<%= assetV %>">
 </head>
 
 <body class="pdp-page">
@@ -279,7 +279,7 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="/js/cartControls.js"></script>
+  <script src="/js/cartControls.js?v=<%= assetV %>"></script>
 
   <script>
     // ---------- Gallery: thumbnails, hover zoom, lightbox ----------

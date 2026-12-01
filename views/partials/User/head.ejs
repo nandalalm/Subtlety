@@ -16,8 +16,51 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 
-<link rel="stylesheet" href="/styles/tokens.css">
-<link rel="stylesheet" href="/styles/base.css">
+<link rel="stylesheet" href="/styles/tokens.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/styles/base.css?v=<%= assetV %>">
+<script>
+  /*
+   * Smooth first paint (styles in base.css, home hero in home.css).
+   * - If Poppins isn't cached yet, the page stays hidden until it loads
+   *   (at most 600ms), then fades in, so the font swap is never seen.
+   *   When it's cached (most page views) the page shows immediately.
+   * - Product photos fade in once downloaded instead of popping in.
+   * Skipped for reduced-motion users; if anything fails the page just shows.
+   */
+  (function () {
+    var root = document.documentElement;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('js-anim');
+
+    var shown = false;
+    function show() {
+      if (shown) return;
+      shown = true;
+      root.classList.add('is-ready');
+      // Safety net: whatever happens to the animations, content ends up visible
+      setTimeout(function () { root.classList.add('anim-done'); }, 3000);
+    }
+
+    var fonts = document.fonts;
+    if (fonts && fonts.check && fonts.check('600 1em Poppins') && fonts.check('400 1em Poppins')) {
+      show();
+    } else if (fonts && fonts.load) {
+      Promise.all([fonts.load('400 1em Poppins'), fonts.load('600 1em Poppins')]).then(show, show);
+    }
+    setTimeout(show, 600);
+
+    function markLoaded(e) {
+      if (e.target && e.target.tagName === 'IMG') e.target.classList.add('is-loaded');
+    }
+    document.addEventListener('load', markLoaded, true);
+    document.addEventListener('error', markLoaded, true);
+    document.addEventListener('DOMContentLoaded', function () {
+      Array.prototype.forEach.call(document.images, function (img) {
+        if (img.complete) img.classList.add('is-loaded');
+      });
+    });
+  })();
+</script>
 <script>
   /*
    * Page transitions (opted into in base.css). Login, signup and admin pages
@@ -44,6 +87,6 @@
     window.addEventListener('pagereveal', function (e) { quiet(e.viewTransition); });
   })();
 </script>
-<link rel="stylesheet" href="/styles/user/nav.css">
-<link rel="stylesheet" href="/styles/user/footer.css">
-<link rel="stylesheet" href="/styles/user/product-card.css">
+<link rel="stylesheet" href="/styles/user/nav.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/styles/user/footer.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/styles/user/product-card.css?v=<%= assetV %>">

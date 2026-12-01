@@ -11,7 +11,7 @@
   <!-- Poppins Font -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="/styles/user/signup.css"> <!-- Point to your CSS -->
+  <link rel="stylesheet" href="/styles/user/signup.css?v=<%= assetV %>"> <!-- Point to your CSS -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <style>
     .auth-card {
@@ -190,8 +190,8 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="/styles/tokens.css">
-  <link rel="stylesheet" href="/styles/user/auth.css">
+  <link rel="stylesheet" href="/styles/tokens.css?v=<%= assetV %>">
+  <link rel="stylesheet" href="/styles/user/auth.css?v=<%= assetV %>">
 </head>
 
 <body class="auth-page">
@@ -293,7 +293,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SweetAlert2 and swalHelper -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/js/swalHelper.js"></script>
+  <script src="/js/swalHelper.js?v=<%= assetV %>"></script>
 
   <script>
     const SIGNUP_OTP_STORAGE_KEY = 'signupOtpState';

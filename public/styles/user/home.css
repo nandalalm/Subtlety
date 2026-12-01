@@ -758,3 +758,47 @@ body {
     font-size: 6vw;
   }
 }
+
+/* =========================================================
+   Home: hero entrance (runs once the page is ready, see head.ejs)
+   Copy rises in line by line, then the photo tiles follow.
+   ========================================================= */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-tile-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.js-anim .home-hero__copy > *,
+.js-anim .home-hero__tile {
+  opacity: 0;
+}
+
+.js-anim.is-ready .home-hero__copy > * {
+  animation: hero-rise 800ms var(--ease-out) both;
+}
+
+.js-anim.is-ready .home-hero__copy > :nth-child(1) { animation-delay: 120ms; }
+.js-anim.is-ready .home-hero__copy > :nth-child(2) { animation-delay: 220ms; }
+.js-anim.is-ready .home-hero__copy > :nth-child(3) { animation-delay: 340ms; }
+.js-anim.is-ready .home-hero__copy > :nth-child(4) { animation-delay: 440ms; }
+
+.js-anim.is-ready .home-hero__tile {
+  animation: hero-tile-in 950ms var(--ease-out) both;
+}
+
+.js-anim.is-ready .home-hero__tile--1 { animation-delay: 300ms; }
+.js-anim.is-ready .home-hero__tile--2 { animation-delay: 420ms; }
+.js-anim.is-ready .home-hero__tile--3 { animation-delay: 540ms; }
+
+/* Safety net (head.ejs adds .anim-done 3s after the page is ready) */
+.js-anim.anim-done .home-hero__copy > *,
+.js-anim.anim-done .home-hero__tile {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}

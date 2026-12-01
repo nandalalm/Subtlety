@@ -5,8 +5,8 @@
   <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
   <title>My Wishlist - SUBTLETY</title>
-  <link rel="stylesheet" href="/styles/user/userProfile.css">
-  <link rel="stylesheet" href="/styles/user/wishlist.css">
+  <link rel="stylesheet" href="/styles/user/userProfile.css?v=<%= assetV %>">
+  <link rel="stylesheet" href="/styles/user/wishlist.css?v=<%= assetV %>">
 </head>
 
 <body>
@@ -39,7 +39,7 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="/js/cartControls.js"></script>
+  <script src="/js/cartControls.js?v=<%= assetV %>"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
         // Pagination is handled by ajaxTable.js

@@ -3,7 +3,7 @@
 <head>
   <%- include('../partials/User/head') %>
   <title><%= mode === 'add' ? 'Add address' : 'Edit address' %> - SUBTLETY</title>
-  <link rel="stylesheet" href="/styles/user/userProfile.css">
+  <link rel="stylesheet" href="/styles/user/userProfile.css?v=<%= assetV %>">
   <style>
     .form-control.is-invalid { border-color: var(--color-danger) !important; background-image: none !important; }
     .validation-message { font-size: 0.8rem; margin-top: 0.3rem; color: var(--color-danger); display: none; }

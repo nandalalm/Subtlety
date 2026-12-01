@@ -5,8 +5,8 @@
   <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
   <title>Shop - SUBTLETY</title>
-  <link rel="stylesheet" href="/styles/user/home.css">
-  <link rel="stylesheet" href="/styles/shared/tables.css">
+  <link rel="stylesheet" href="/styles/user/home.css?v=<%= assetV %>">
+  <link rel="stylesheet" href="/styles/shared/tables.css?v=<%= assetV %>">
   <style>
     body { background-color: var(--color-bg) !important; }
 
@@ -133,7 +133,7 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="/js/cartControls.js"></script>
+  <script src="/js/cartControls.js?v=<%= assetV %>"></script>
   <script>
     let currentPage = 1;
     const itemsPerPage = 8;

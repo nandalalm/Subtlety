@@ -5,7 +5,7 @@
   <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
   <title>Home - SUBTLETY</title>
-  <link rel="stylesheet" href="/styles/user/home.css">
+  <link rel="stylesheet" href="/styles/user/home.css?v=<%= assetV %>">
 </head>
 
 <body class="home-page">
@@ -216,7 +216,7 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="/js/cartControls.js"></script>
+  <script src="/js/cartControls.js?v=<%= assetV %>"></script>
 
 
 </body>
