@@ -1,0 +1,49 @@
+<%#
+  Shared <head> assets for storefront pages. Include inside <head>, before
+  any page-specific stylesheet so page CSS can override these defaults.
+%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/base.css">
+<script>
+  /*
+   * Page transitions (opted into in base.css). Login, signup and admin pages
+   * don't opt in, so a transition toward them gets cancelled and Chrome logs
+   * "Transition was aborted". Skip those up front and quietly handle any other
+   * cancelled transition (hidden tab, quick double navigation).
+   */
+  (function () {
+    function quiet(t) {
+      if (!t) return;
+      ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) {
+        if (t[k] && t[k].catch) t[k].catch(function () {});
+      });
+    }
+    window.addEventListener('pageswap', function (e) {
+      if (!e.viewTransition) return;
+      quiet(e.viewTransition);
+      var next = e.activation && e.activation.entry && e.activation.entry.url;
+      var path = next ? new URL(next).pathname : '';
+      if (!next || /^\/(auth|admin)\b/.test(path) || path === '/orders/success') {
+        e.viewTransition.skipTransition();
+      }
+    });
+    window.addEventListener('pagereveal', function (e) { quiet(e.viewTransition); });
+  })();
+</script>
+<link rel="stylesheet" href="/styles/user/nav.css">
+<link rel="stylesheet" href="/styles/user/footer.css">
+<link rel="stylesheet" href="/styles/user/product-card.css">

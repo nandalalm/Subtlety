@@ -1,0 +1,278 @@
+/*
+ * Global base styles for the storefront. Loaded after Bootstrap by
+ * views/partials/User/head.ejs, so these rules win over Bootstrap defaults.
+ */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  overflow-y: scroll;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(var(--color-brand-rgb), 0.18);
+}
+
+a {
+  color: var(--color-brand);
+}
+
+a:hover {
+  color: var(--color-brand-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/*
+ * Wider page container than Bootstrap's 1140px cap, so large screens don't
+ * get a thick empty band on each side. Grows with the viewport up to 1440px.
+ */
+@media (min-width: 1200px) {
+  .container {
+    max-width: max(1140px, min(1440px, calc(100vw - 140px)));
+  }
+}
+
+/* Lenis smooth scrolling (public/js/siteMotion.js) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Sections linked from the navbar land below the fixed bar */
+section[id] {
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
+/* Keep layout stable when SweetAlert2 / Bootstrap modals lock scrolling */
+body.modal-open,
+body.swal2-shown,
+body.swal2-height-auto {
+  overflow-y: scroll !important;
+  padding-right: 0 !important;
+}
+
+.modal {
+  padding-right: 0 !important;
+}
+
+/* SweetAlert2 picks up the brand font */
+.swal2-popup {
+  font-family: var(--font-sans);
+}
+
+/* ---------- Toasts (Toastify) ----------
+ * Compact white card that sizes to its text (never full width).
+ */
+.toastify.subtlety-toast,
+.toastify:not(.subtlety-toast) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface) !important;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.35;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12);
+}
+
+.toastify:not(.subtlety-toast) {
+  padding-left: 16px;
+}
+
+/* Status icon (Font Awesome glyph in a soft circle) */
+.toastify.subtlety-toast::before {
+  content: "\f00c";
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-family: "Font Awesome 6 Free";
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+.toastify.subtlety-toast--error::before {
+  content: "\f00d";
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.toastify.subtlety-toast--warning::before {
+  content: "!";
+  background: #fef3c7;
+  color: #b45309;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+/* ---------- Section headings (eyebrow + title + link) ---------- */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.section-eyebrow {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--color-brand);
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.section-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none !important;
+}
+
+.section-link i {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.section-link:hover {
+  color: var(--color-brand);
+}
+
+.section-link:hover i {
+  transform: translateX(3px);
+}
+
+.section-empty {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 575.98px) {
+  .section-head {
+    margin-bottom: 1.25rem;
+  }
+}
+
+/*
+ * Bootstrap 5 utilities used in a few templates. The storefront runs on
+ * Bootstrap 4, so these small equivalents keep that markup working.
+ */
+.gap-1 { gap: 0.25rem !important; }
+.gap-2 { gap: 0.5rem !important; }
+.gap-3 { gap: 1rem !important; }
+.me-2 { margin-right: 0.5rem !important; }
+.ms-2 { margin-left: 0.5rem !important; }
+.text-decoration-line-through { text-decoration: line-through !important; }
+
+.row.g-2 { margin-left: -0.25rem; margin-right: -0.25rem; }
+.row.g-2 > * { padding-left: 0.25rem; padding-right: 0.25rem; }
+.row.g-4 { margin-left: -0.75rem; margin-right: -0.75rem; }
+.row.g-4 > * { padding-left: 0.75rem; padding-right: 0.75rem; }
+.row.g-5 { margin-left: -1.5rem; margin-right: -1.5rem; }
+.row.g-5 > * { padding-left: 1.5rem; padding-right: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Page-to-page transitions (Chrome/Edge 126+; other browsers just navigate).
+ * The new page crossfades in, while the navbar and the account sidebar are
+ * matched across pages, so switching Profile → Orders → Wallet looks like
+ * only the right-hand content changed.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+.header-nav {
+  view-transition-name: site-nav;
+}
+
+.user-sidebar {
+  view-transition-name: account-sidebar;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
+}
+
+/* Pinned parts swap instantly instead of crossfading */
+::view-transition-group(site-nav),
+::view-transition-group(account-sidebar) {
+  animation: none;
+}
+
+::view-transition-old(site-nav),
+::view-transition-old(account-sidebar) {
+  display: none;
+}
+
+::view-transition-new(site-nav),
+::view-transition-new(account-sidebar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
