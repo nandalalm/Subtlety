@@ -312,7 +312,7 @@
       if (input.value.trim() === '') {
         input.classList.remove('is-valid', 'is-invalid');
         errorElement.textContent = '';
-      } else if (!isValidCheckoutAddress(input.value)) {
+      } else if (!regex.test(input.value)) {
         input.classList.add('is-invalid');
         input.classList.remove('is-valid');
         errorElement.textContent = 'Username must contain only letters and be at least 3 characters long';
@@ -337,7 +337,7 @@
       if (input.value.trim() === '') {
         input.classList.remove('is-valid', 'is-invalid');
         errorElement.textContent = '';
-      } else if (!regex.test(input.value)) {
+      } else if (!isValidCheckoutAddress(input.value)) {
         input.classList.add('is-invalid');
         input.classList.remove('is-valid');
         errorElement.textContent = 'At least 10 characters. Letters, numbers, spaces, commas, dots, hyphens and / only.';
