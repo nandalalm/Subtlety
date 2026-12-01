@@ -1,6 +1,18 @@
+<%#
+  Cart line items. Classes, data-* attributes and onclick handlers are used by
+  the script in views/user/cart.ejs — keep them. Styles: /styles/user/cart.css.
+%>
 <% if (cart && cart.products && cart.products.length > 0) { %>
-  <div class="col-md-8 mt-3">
-    <h4>Products</h4>
+  <div class="col-lg-8">
+    <%# Free delivery threshold mirrors services/cartService.js (₹600, else ₹80) %>
+    <div class="free-delivery" id="freeDelivery" data-threshold="600">
+      <p class="free-delivery__text"><i class="fas fa-truck-fast" aria-hidden="true"></i><span id="freeDeliveryText">Free delivery on orders over ₹600</span></p>
+      <div class="free-delivery__track" role="progressbar" aria-valuemin="0" aria-valuemax="600" aria-label="Progress to free delivery">
+        <div class="free-delivery__fill" id="freeDeliveryFill"></div>
+      </div>
+    </div>
+
+    <div class="cart-items">
     <% cart.products.forEach(cartItem => { %>
     <% const isUnavailable = !cartItem.productId.isListed || !cartItem.productId.category || cartItem.productId.category.isListed === false; %>
     <% const isOutOfStock = cartItem.productId.stock === 0; %>
@@ -11,45 +23,45 @@
     <% const hasActiveOffer = currentUnitPrice < originalUnitPrice; %>
     <div class="product-card <%= isUnavailable ? 'product-card-unavailable' : (isOutOfStock || hasLowStock) ? 'product-card-stock-issue' : '' %>" data-product-id="<%= cartItem.productId._id %>">
       <div class="product-info">
-        <img src="<%= cartItem.productId.images[0] %>" alt="Product Image">
+        <img src="<%= cdnImg(cartItem.productId.images[0], 240) %>" alt="<%= cartItem.productId.name %>" loading="lazy">
         <div class="product-details">
-          <p class="font-weight-bold"><%= cartItem.productId.name %></p>
+          <p class="cart-item-name"><a href="/user/single-product/<%= cartItem.productId._id %>"><%= cartItem.productId.name %></a></p>
           <p class="cart-price-block">
             <% if (hasActiveOffer) { %>
-              <span class="text-muted cart-original-price" style="text-decoration: line-through; font-size: 0.85rem;">₹ <%= originalUnitPrice %></span>
-              <span class="font-weight-bold ml-1 cart-current-price" style="color: #008000;">₹ <%= currentUnitPrice %></span>
+              <span class="cart-current-price">₹ <%= currentUnitPrice %></span>
+              <span class="cart-original-price">₹ <%= originalUnitPrice %></span>
             <% } else { %>
-              <span class="font-weight-bold cart-current-price">₹ <%= currentUnitPrice %></span>
+              <span class="cart-current-price">₹ <%= currentUnitPrice %></span>
             <% } %>
           </p>
-        </div>
-        <div class="status-container">
-          <% if (!cartItem.productId.isListed) { %>
-          <span class="status-badge badge-unavailable unavailable-text">Unavailable</span>
-          <% } else if (!cartItem.productId.category || cartItem.productId.category.isListed === false) { %>
-          <span class="status-badge badge-unavailable unavailable-text">Unavailable</span>
-          <% } else if (cartItem.productId.stock === 0) { %>
-          <span class="status-badge badge-out-of-stock out-of-stock-text">Out of Stock</span>
-          <% } else if (hasLowStock) { %>
-          <span class="status-badge badge-low-stock low-stock-text"><i class="fas fa-exclamation-triangle mr-1"></i>Only <%= cartItem.productId.stock %> left</span>
-          <% } %>
+          <div class="status-container"><% if (!cartItem.productId.isListed) { %><span class="status-badge badge-unavailable unavailable-text">Unavailable</span><% } else if (!cartItem.productId.category || cartItem.productId.category.isListed === false) { %><span class="status-badge badge-unavailable unavailable-text">Unavailable</span><% } else if (cartItem.productId.stock === 0) { %><span class="status-badge badge-out-of-stock out-of-stock-text">Out of Stock</span><% } else if (hasLowStock) { %><span class="status-badge badge-low-stock low-stock-text"><i class="fas fa-exclamation-triangle mr-1"></i>Only <%= cartItem.productId.stock %> left</span><% } %></div>
         </div>
       </div>
       <div class="controls-container">
         <div class="quantity-group" data-max="<%= cartItem.productId.stock %>">
-          <button class="quantity-btn" type="button" onclick="decreaseQuantity(this)" <%= lockAllQuantityControls ? 'disabled aria-disabled="true" tabindex="-1"' : '' %>>-</button>
+          <button class="quantity-btn" type="button" onclick="decreaseQuantity(this)" aria-label="Decrease quantity" <%= lockAllQuantityControls ? 'disabled aria-disabled="true" tabindex="-1"' : '' %>>−</button>
           <span class="quantity-display" aria-disabled="<%= lockAllQuantityControls ? 'true' : 'false' %>"><%= cartItem.quantity %></span>
-          <button class="quantity-btn" type="button" onclick="increaseQuantity(this)" <%= lockAllQuantityControls ? 'disabled aria-disabled="true" tabindex="-1"' : '' %>>+</button>
+          <button class="quantity-btn" type="button" onclick="increaseQuantity(this)" aria-label="Increase quantity" <%= lockAllQuantityControls ? 'disabled aria-disabled="true" tabindex="-1"' : '' %>>+</button>
         </div>
-        <span class="delete-icon" onclick="confirmRemoveProduct('<%= cartItem.productId._id %>')">
-          <i class="fas fa-trash-alt"></i>
+        <span class="delete-icon" role="button" tabindex="0" aria-label="Remove <%= cartItem.productId.name %>" title="Remove"
+          onclick="confirmRemoveProduct('<%= cartItem.productId._id %>')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();confirmRemoveProduct('<%= cartItem.productId._id %>');}">
+          <i class="fas fa-trash-alt" aria-hidden="true"></i>
         </span>
       </div>
     </div>
     <% }); %>
+    </div>
+
+    <a href="/user/shop" class="cart-continue"><i class="fas fa-arrow-left" aria-hidden="true"></i> Continue shopping</a>
   </div>
 <% } else { %>
-  <div class="col-md-12">
-    <p class="text-center">There are no items in your cart. <a href="/user/home">Back to Home</a></p>
+  <div class="col-12">
+    <div class="cart-empty">
+      <span class="cart-empty__icon"><i class="fas fa-bag-shopping" aria-hidden="true"></i></span>
+      <h2>Your cart is empty</h2>
+      <p>Find something you love and it'll show up here.</p>
+      <a href="/user/shop" class="cart-checkout-btn">Start shopping <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
   </div>
 <% } %>
