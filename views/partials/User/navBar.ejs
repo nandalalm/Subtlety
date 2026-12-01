@@ -1,120 +1,229 @@
-<!DOCTYPE html>
-<html lang="en">
+<%#
+  Storefront navbar + shared runtime scripts. Include once, right after <body>.
+  Page stylesheets come from partials/User/head.ejs; this file must stay a
+  fragment (no <html>/<head>/<body>).
+%>
+<meta name="user-id" content="<%= typeof user !== 'undefined' && user ? user._id : '' %>">
 
-<head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>navbar</title>
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<nav class="navbar navbar-expand-lg navbar-light fixed-top header-nav" aria-label="Main navigation">
+  <a class="navbar-brand" href="/user/home">
+    <img src="/images/logo-bg-removed.png" alt="Subtlety">
+  </a>
 
-  <!-- Google Fonts: Poppins -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <div class="nav-actions order-lg-3">
+    <button type="button" class="nav-icon nav-search-toggle" id="navSearchToggle" aria-label="Search" title="Search"
+      aria-controls="navSearchPanel" aria-expanded="false">
+      <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+    <a href="/cart" class="nav-icon" aria-label="Cart" title="Cart"><i class="fas fa-shopping-cart" aria-hidden="true"></i></a>
+    <a href="/wishlist" class="nav-icon" aria-label="Wishlist" title="Wishlist"><i class="fas fa-heart" aria-hidden="true"></i></a>
+    <a href="/profile" class="nav-icon" aria-label="Account" title="Account"><i class="fas fa-user" aria-hidden="true"></i></a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <div class="collapse navbar-collapse order-lg-2" id="navbarSupportedContent">
+    <ul class="navbar-nav mx-auto">
+      <li class="nav-item"><a class="nav-link" href="/user/home">Home</a></li>
+      <li class="nav-item"><a class="nav-link" href="/user/shop">Shop</a></li>
+      <li class="nav-item"><a class="nav-link" href="/user/home#category" data-section="category">Categories</a></li>
+      <li class="nav-item"><a class="nav-link" href="/user/home#new-arrivals" data-section="new-arrivals">New Arrivals</a></li>
+      <li class="nav-item"><a class="nav-link" href="/user/home#return-policy" data-section="return-policy">Return Policy</a></li>
+    </ul>
+  </div>
 
-  <link rel="stylesheet" href="/styles/user/nav.css">
-  <style>
-    .navbar-nav {
-      flex-direction: column;
-      /* Stack items vertically */
-      align-items: center;
-      /* Center items horizontally */
-    }
+  <div class="nav-search-panel order-lg-4" id="navSearchPanel" hidden>
+    <form class="nav-search" id="navSearchForm" action="/user/shop" method="GET" role="search">
+      <i class="fas fa-search nav-search__icon" aria-hidden="true"></i>
+      <input type="search" name="search" id="navSearchInput" class="nav-search__input" placeholder="Search shirts, keychains, desk mats…" aria-label="Search products" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="nav-search__close" id="navSearchClose" aria-label="Close search"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </form>
+  </div>
+</nav>
 
-    @media (min-width: 992px) {
+<!-- Shared runtime: loaded once here so inline page scripts below can rely on them -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="/js/swalHelper.js"></script>
+<!-- Motion: smooth scroll (Lenis), scroll reveals (Motion), auto-hiding navbar -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js" defer></script>
+<script src="/js/siteMotion.js" defer></script>
+<script>
+  /*
+   * Nav highlighting + same-page section links.
+   * - Other pages: highlight the link for the current path.
+   * - Home page: links to home sections (navbar or footer) scroll there
+   *   without reloading, and the navbar highlights the section in view.
+   */
+  (function initNavSections() {
+    var path = window.location.pathname === '/' ? '/user/home' : window.location.pathname;
+    var links = Array.prototype.slice.call(document.querySelectorAll('.header-nav .nav-link'));
 
-      /* Adjust for larger screens */
-      .navbar-nav {
-        flex-direction: row;
-        /* Stack items horizontally for larger screens */
+    function setActive(link) {
+      links.forEach(function (l) {
+        l.classList.remove('active');
+        l.removeAttribute('aria-current');
+      });
+      if (link) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', link.dataset.section ? 'location' : 'page');
       }
     }
 
-    .navbar .nav-item {
-      margin: 0.5rem 0;
-      /* Add margin for vertical spacing */
+    if (path !== '/user/home') {
+      setActive(links.filter(function (l) { return l.getAttribute('href') === path; })[0]);
+      return;
     }
 
-    .collapse {
-      background-color: rgba(255, 255, 255, 0.8) !important;
-      /* White with 80% opacity */
+    var homeLink = links.filter(function (l) { return l.getAttribute('href') === '/user/home'; })[0];
+    // This script runs before the page body exists, so sections are looked up when checked
+    var sectionLinks = links.filter(function (l) { return l.dataset.section; });
+    var spyPausedUntil = 0;
+
+    function closeMobileMenu() {
+      var menu = document.getElementById('navbarSupportedContent');
+      if (menu && menu.classList.contains('show') && window.jQuery) window.jQuery(menu).collapse('hide');
     }
-  </style>
-  <meta name="user-id" content="<%= user ? user._id : '' %>">
-</head>
 
-<body>
+    function scrollToY(target) {
+      var lenis = window.subtletyLenis;
+      if (target === 0) {
+        if (lenis) lenis.scrollTo(0); else window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      // Leave room for the bar, which slides back in when scrolling up
+      var offset = -(document.querySelector('.header-nav').offsetHeight + 16);
+      if (lenis) lenis.scrollTo(target, { offset: offset });
+      else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
+    }
 
-  <nav class="navbar navbar-expand-lg navbar-light position-fixed header-nav">
-    <a class="navbar-brand" href="/user/home"><img src="/images/logo-bg-removed.png"></a>
+    // Any link to a home section (navbar, footer, hero buttons) scrolls in place
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+      var url = new URL(a.href, window.location.href);
+      var urlPath = url.pathname === '/' ? '/user/home' : url.pathname;
+      if (url.origin !== window.location.origin || urlPath !== '/user/home') return;
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav mx-auto">
-        <!-- Center the navbar items -->
-        <li class="nav-item active">
-          <a class="nav-link" href="/user/home">Home</a>
-        </li>
-        <li class="nav-item active">
-          <a class="nav-link" href="/user/shop">Shop</a>
-        </li>
-        <li class="nav-item active">
-          <a class="nav-link" href="/#category">Categories</a>
-        </li>
-        <li class="nav-item active">
-          <a class="nav-link" href="/#new-arrivals">New-Arrivals</a>
-        </li>
-         <li class="nav-item active">
-          <a class="nav-link" href="/user/home#return-policy">Return-Policy</a>
-        </li>
-      </ul>
-    </div>
+      var id = url.hash.slice(1);
+      var target = id ? document.getElementById(id) : null;
+      if (id && !target) return;
 
-    <!-- Icons and Toggle Button -->
-    <div class="d-flex align-items-center position-absolute" style="right: 20px; top: 10px;">
-      <div class="navbar-icons d-flex">
-        <a href="/cart" class="nav-link"><i class="fas fa-shopping-cart"></i></a>
-        <a href="/wishlist" class="nav-link"><i class="fas fa-heart"></i></a>
-        <a href="/profile" class="nav-link"><i class="fas fa-user"></i></a>
-      </div>
-  </nav>
+      e.preventDefault();
+      spyPausedUntil = Date.now() + 1200;
+      var navMatch = links.filter(function (l) { return l.dataset.section === id; })[0];
+      setActive(id ? (navMatch || null) : homeLink);
+      scrollToY(target || 0);
+      history.replaceState(null, '', id ? '#' + id : '/user/home');
+      closeMobileMenu();
+    });
 
-  <!-- SweetAlert2 & Custom Helper -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/js/swalHelper.js"></script>
-  <script>
-    window.handleBlockedSessionResponse = async function(response) {
-      if (!response || response.status !== 401) return response;
+    // Scroll spy: highlight the section under the upper third of the screen
+    function spy() {
+      if (Date.now() < spyPausedUntil) return;
+      var line = window.scrollY + window.innerHeight * 0.35;
+      var current = homeLink;
+      sectionLinks.forEach(function (l) {
+        var el = document.getElementById(l.dataset.section);
+        if (!el) return;
+        var top = el.getBoundingClientRect().top + window.scrollY;
+        if (line >= top && line < top + el.offsetHeight) current = l;
+      });
+      setActive(current);
+    }
+    // Three cheap measurements, so it runs straight from the scroll event
+    window.addEventListener('scroll', spy, { passive: true });
+    window.addEventListener('load', spy);
+    document.addEventListener('DOMContentLoaded', spy);
+  })();
 
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) return response;
+  /*
+   * Search: an always-visible box in the bar on wide screens (>= 1200px).
+   * Narrower screens get the icon, which opens a panel under the bar that
+   * closes with its X button, Escape, or a click anywhere outside it.
+   * On /user/shop the shop page script turns submits into live filtering.
+   */
+  (function initNavSearch() {
+    var toggle = document.getElementById('navSearchToggle');
+    var panel = document.getElementById('navSearchPanel');
+    var form = document.getElementById('navSearchForm');
+    var input = document.getElementById('navSearchInput');
+    var closeBtn = document.getElementById('navSearchClose');
+    if (!toggle || !panel || !form || !input) return;
 
-      const payload = await response.clone().json().catch(() => null);
-      if (!payload || !payload.logout) return response;
+    var wide = window.matchMedia('(min-width: 1200px)');
+    var open = false;
 
-      const message = payload.error || payload.message || 'Your session is no longer available.';
-      const redirect = payload.redirect || '/auth/login';
-      await SwalCustom.error('Session Ended', message);
-      window.location.href = redirect;
-      return null;
-    };
+    function render() {
+      var inline = wide.matches;
+      panel.classList.toggle('is-inline', inline);
+      panel.hidden = inline ? false : !open;
+      toggle.setAttribute('aria-expanded', String(!inline && open));
+    }
 
-    window.authAwareFetch = async function(url, options = {}) {
-      const mergedOptions = { ...options };
-      const headers = new Headers(options.headers || {});
-      if (!headers.has('Accept')) headers.set('Accept', 'application/json');
-      if (!headers.has('X-Requested-With')) headers.set('X-Requested-With', 'XMLHttpRequest');
-      mergedOptions.headers = headers;
+    function setOpen(next, focusToggle) {
+      open = next;
+      render();
+      if (next) input.focus();
+      else if (focusToggle) toggle.focus();
+    }
 
-      const response = await fetch(url, mergedOptions);
-      return window.handleBlockedSessionResponse(response);
-    };
-  </script>
+    toggle.addEventListener('click', function () { setOpen(!open); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false, true); });
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-</body>
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && open && !wide.matches) setOpen(false, true);
+    });
 
-</html>
+    document.addEventListener('click', function (e) {
+      if (!open || wide.matches) return;
+      if (!panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+    });
+
+    if (wide.addEventListener) wide.addEventListener('change', render);
+    else if (wide.addListener) wide.addListener(render);
+
+    // Keep the current search visible on the shop page
+    if (window.location.pathname === '/user/shop') {
+      input.value = new URLSearchParams(window.location.search).get('search') || '';
+    }
+
+    form.addEventListener('submit', function (e) {
+      if (!input.value.trim()) e.preventDefault();
+    });
+
+    render();
+  })();
+
+  window.handleBlockedSessionResponse = async function(response) {
+    if (!response || response.status !== 401) return response;
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return response;
+
+    const payload = await response.clone().json().catch(() => null);
+    if (!payload || !payload.logout) return response;
+
+    const message = payload.error || payload.message || 'Your session is no longer available.';
+    const redirect = payload.redirect || '/auth/login';
+    await SwalCustom.error('Session Ended', message);
+    window.location.href = redirect;
+    return null;
+  };
+
+  window.authAwareFetch = async function(url, options = {}) {
+    const mergedOptions = { ...options };
+    const headers = new Headers(options.headers || {});
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    if (!headers.has('X-Requested-With')) headers.set('X-Requested-With', 'XMLHttpRequest');
+    mergedOptions.headers = headers;
+
+    const response = await fetch(url, mergedOptions);
+    return window.handleBlockedSessionResponse(response);
+  };
+</script>

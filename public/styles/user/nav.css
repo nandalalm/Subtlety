@@ -1,82 +1,331 @@
-html {
-  scrollbar-gutter: stable;
+/* Storefront navbar (views/partials/User/navBar.ejs) */
+
+.header-nav {
+  min-height: var(--nav-height);
+  padding: 0.5rem 1.25rem;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 1030;
+  transition: transform 420ms var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  will-change: transform;
 }
 
-body {
-  overflow-y: scroll;
+/* Hidden while scrolling down, back on scroll up (public/js/siteMotion.js) */
+.header-nav.nav-hidden {
+  transform: translateY(-100%);
 }
 
-body.modal-open,
-body.swal2-shown,
-body.swal2-height-auto {
-  overflow-y: scroll !important;
-  padding-right: 0 !important;
+.header-nav.nav-scrolled {
+  box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
 }
 
-.modal {
-  padding-right: 0 !important;
+/* Let the search panel drop onto its own row at desktop widths too */
+.header-nav.navbar-expand-lg {
+  flex-wrap: wrap;
 }
 
-.header-nav{
-  background: rgb(255, 255, 255);
-  position: fixed;
-  width: 100%;
-  z-index: 10000;
+.header-nav .nav-link {
+  white-space: nowrap;
 }
 
-.navbar-brand img{
+.header-nav .navbar-brand {
+  padding: 0;
+  margin-right: 1rem;
+}
+
+.header-nav .navbar-brand img {
   width: 120px;
-}
-.navbar-icons a {
-  color: black;
-}
-
-.navbar-icons a:hover {
-  color: #9135ED;
+  height: auto;
+  display: block;
 }
 
-.navbar-icons .nav-link{
-  padding: 13px;
-  transition: color 0.3s ease-in-out, ease-in-out !important;
-}
-.nav-link{
-  font-size: large;
-  margin-right: 5px;
+.header-nav .nav-link {
+  position: relative;
+  color: var(--color-ink) !important;
+  font-weight: var(--font-weight-medium);
+  font-size: 0.95rem;
+  padding: 0.5rem 0.9rem !important;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
-.navbar-nav {
+.header-nav .nav-link:hover,
+.header-nav .nav-link.active {
+  color: var(--color-brand) !important;
+}
+
+/* Animated underline on desktop */
+@media (min-width: 992px) {
+  .header-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .header-nav .nav-link:hover::after,
+  .header-nav .nav-link.active::after {
+    transform: scaleX(1);
+  }
+}
+
+.nav-actions {
   display: flex;
-  justify-content: center; /* Ensure items are centered */
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
 }
 
-#navbarSupportedContent > ul > li > a:hover {
-  color: #9135ED; /* Change color on hover */
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }
 
-#navbarSupportedContent > ul > li:nth-child(5) > a{
-  padding-right: 150px !important;
+.nav-icon:hover,
+.nav-icon:focus-visible {
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+  text-decoration: none;
 }
 
-#navbarSupportedContent > ul > li> a{
-  color: black;
-  transition:ease-in-out;
+button.nav-icon {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
-@media (max-width: 992px) { /* Adjust for larger screens */
-  #navbarSupportedContent > ul > li:nth-child(5) > a{
-    padding-right: 0px !important;
+button.nav-icon:focus {
+  outline: none;
+}
+
+.nav-search-toggle[aria-expanded="true"] {
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+/* Search panel (opens under the bar) */
+.nav-search-panel {
+  order: 10;
+  flex-basis: 100%;
+  padding: 0.75rem 0 0.35rem;
+}
+
+.nav-search-panel[hidden] {
+  display: none;
+}
+
+.nav-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.nav-search__icon {
+  position: absolute;
+  left: 18px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.nav-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 52px 0 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: #f6f6f7;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.nav-search__input:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(var(--color-brand-rgb), 0.12);
+}
+
+/* Hide the browser's own clear (x); the panel has its own close button */
+.nav-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.nav-search__close {
+  position: absolute;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.nav-search__close:hover {
+  background: #ececef;
+  color: var(--color-ink);
+}
+
+.nav-search__close:focus {
+  outline: none;
+}
+
+.nav-search__close:focus-visible {
+  outline: 2px solid var(--color-brand);
+}
+
+/* Wide screens: search box sits in the bar, always visible */
+@media (min-width: 1200px) {
+  .header-nav .nav-search-toggle {
+    display: none;
+  }
+
+  .header-nav .nav-actions {
+    order: 4 !important;
+  }
+
+  .nav-search-panel.is-inline {
+    order: 3 !important;
+    flex: 0 1 300px;
+    margin: 0 0.5rem 0 1rem;
+    padding: 0;
+  }
+
+  .nav-search-panel.is-inline .nav-search {
+    max-width: none;
+  }
+
+  .nav-search-panel.is-inline .nav-search__icon {
+    left: 15px;
+    font-size: 0.82rem;
+  }
+
+  .nav-search-panel.is-inline .nav-search__input {
+    height: 40px;
+    padding: 0 16px 0 38px;
+    font-size: 0.88rem;
+  }
+
+  .nav-search-panel.is-inline .nav-search__close {
+    display: none;
   }
 }
 
-@media(max-width:425px){
-  .navbar-icons .nav-link{
-    padding: 8px;
-   
+.header-nav .navbar-toggler {
+  margin-left: 0.25rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.header-nav .navbar-toggler:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--color-brand-rgb), 0.2);
+}
+
+/* Mobile menu panel */
+@media (max-width: 991.98px) {
+  .header-nav .navbar-collapse {
+    margin: 0.5rem -1.25rem -0.5rem;
+    padding: 0.5rem 1.25rem 1rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .header-nav .navbar-nav {
+    align-items: stretch;
+  }
+
+  .header-nav .nav-link {
+    padding: 0.75rem 0.25rem !important;
+    font-size: 1rem;
+  }
+
+  .header-nav .nav-item + .nav-item {
+    border-top: 1px solid var(--color-border);
   }
 }
 
-@media(max-width:355px){
-  .navbar-brand img{
+@media (max-width: 425px) {
+  .header-nav {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nav-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-nav .navbar-collapse {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+  }
+}
+
+@media (max-width: 355px) {
+  .header-nav .navbar-brand img {
     width: 100px;
+  }
+}
+
+/*
+ * Very small phones (down to 320px): keep logo, icons and menu button on one
+ * row. If they wrap, the bar doubles in height and covers the page top.
+ */
+@media (max-width: 400px) {
+  .header-nav .navbar-brand {
+    margin-right: 0.5rem;
+  }
+
+  .header-nav .navbar-brand img {
+    width: 92px;
+  }
+
+  .nav-actions {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .nav-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .header-nav .navbar-toggler {
+    margin-left: 2px;
+    padding: 0.25rem 0.35rem;
+  }
+
+  .header-nav .navbar-toggler-icon {
+    width: 1.35em;
+    height: 1.35em;
   }
 }
