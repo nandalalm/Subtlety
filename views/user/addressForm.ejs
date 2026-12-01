@@ -1,20 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= mode === 'add' ? 'Add Address' : 'Edit Address' %> - SUBTLETY</title>
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <%- include('../partials/User/head') %>
+  <title><%= mode === 'add' ? 'Add address' : 'Edit address' %> - SUBTLETY</title>
   <link rel="stylesheet" href="/styles/user/userProfile.css">
   <style>
-    .form-control:focus, .btn:focus, .btn:active { box-shadow: none !important; outline: none !important; }
-    .form-control.is-invalid { border-color: red !important; background-image: none !important; }
-    .validation-message { font-size: 0.875em; margin-top: 0.25rem; color: #dc3545; display: none; }
+    .form-control.is-invalid { border-color: var(--color-danger) !important; background-image: none !important; }
+    .validation-message { font-size: 0.8rem; margin-top: 0.3rem; color: var(--color-danger); display: none; }
     .validation-message.is-error { display: block; }
-    .page-card { background: #fff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #f0f0f0; }
+
+    /* Address form */
+    .af-card { padding: 0 !important; overflow: visible; }
+    .af-section { padding: 24px 28px; border-top: 1px solid var(--color-border); }
+    .af-section:first-child { border-top: none; }
+    .af-section__title { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 0.95rem; font-weight: 600; color: var(--color-ink); }
+    .af-section__title i { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-brand-soft); color: var(--color-brand); font-size: 0.8rem; }
+    .af-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+    .af-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .af-span-2 { grid-column: 1 / -1; }
+    .af-field label { display: block; }
+    .af-field .form-control { height: 44px; }
+    .af-hint { margin-top: 4px; font-size: 0.75rem; color: var(--color-text-muted); }
+
+    /* Save as: Home / Work choice cards */
+    .af-types { display: flex; flex-wrap: wrap; gap: 12px; }
+    .af-type { position: relative; margin: 0; }
+    .af-type input { position: absolute; opacity: 0; pointer-events: none; }
+    .af-type span { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border: 1px solid #dcdce0; border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+    .af-type span i { color: var(--color-text-muted); }
+    .af-type:hover span { border-color: rgba(var(--color-brand-rgb), .45); }
+    .af-type input:checked + span { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand); }
+    .af-type input:checked + span i { color: var(--color-brand); }
+    .af-type input:focus-visible + span { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+    .af-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 28px; border-top: 1px solid var(--color-border); background: #fcfcfd; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+    .af-cancel { height: 42px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: var(--radius-md); color: var(--color-text-muted); font-size: 0.9rem; font-weight: 500; text-decoration: none !important; }
+    .af-cancel:hover { background: #f1f1f4; color: var(--color-ink); }
+
+    @media (max-width: 767.98px) {
+      .af-section { padding: 20px 18px; }
+      .af-actions { padding: 16px 18px; }
+      .af-grid, .af-grid--3 { grid-template-columns: 1fr; }
+      .af-actions .btn { flex: 1; justify-content: center; }
+    }
     .searchable-select {
       position: relative;
     }
@@ -86,71 +114,68 @@
   <%- include('../partials/User/navBar') %>
   <section class="profile-section">
     <div class="container profile pt-2">
-      <div class="d-flex justify-content-between align-items-center mb-4 breadcrumbs mt-4 mt-lg-0">
-        <div><a href="/user/home" class="text-decoration-none">Home</a> / <a href="/profile/address" class="text-decoration-none">My Addresses</a> / <span style="color: #9135ED;"><%= mode === 'add' ? 'Add Address' : 'Edit Address' %></span></div>
-        <div><h5>Welcome, <span style="color: #9135ED;"><%= user.firstname %>!</span></h5></div>
+      <div class="account-topbar breadcrumbs">
+        <nav class="account-breadcrumb" aria-label="Breadcrumb">
+          <a href="/user/home">Home</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <a href="/profile">Account</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <a href="/profile/address">Addresses</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <span aria-current="page"><%= mode === 'add' ? 'Add address' : 'Edit address' %></span>
+        </nav>
+        <h5 class="account-greeting">Hi, <span><%= user.firstname %>!</span></h5>
       </div>
+
       <div class="row">
-        <div class="col-md-3"><%- include('../partials/User/userSidebar', { activePage: 'address' }) %></div>
+        <div class="col-lg-3"><%- include('../partials/User/userSidebar', { activePage: 'address' }) %></div>
         <div class="col-lg-9 col-12">
-          <div class="page-card p-4">
-            <h2 class="section-main-title mb-4"><%= mode === 'add' ? 'Add Address' : 'Edit Address' %></h2>
-            <form id="addressForm" autocomplete="off">
-              <div class="form-row">
-                <div class="form-group col-6"><label>Username</label><input id="username" class="form-control" maxlength="50" value="<%= address?.username || '' %>"><div id="username-validation" class="validation-message"></div></div>
-                <div class="form-group col-6"><label>Phone No</label><input id="phoneNo" class="form-control" maxlength="10" value="<%= address?.phoneNo || '' %>"><div id="phoneNo-validation" class="validation-message"></div></div>
+          <h2 class="section-main-title"><%= mode === 'add' ? 'Add a new address' : 'Edit address' %></h2>
+          <div class="page-card af-card">
+            <form id="addressForm" autocomplete="off" novalidate>
+              <div class="af-section">
+                <h3 class="af-section__title"><i class="fas fa-user" aria-hidden="true"></i>Contact</h3>
+                <div class="af-grid">
+                  <div class="af-field"><label for="username">Full name</label><input id="username" class="form-control" maxlength="50" value="<%= address?.username || '' %>" placeholder="Who will receive the order"><div id="username-validation" class="validation-message"></div></div>
+                  <div class="af-field"><label for="phoneNo">Phone number</label><input id="phoneNo" class="form-control" maxlength="10" inputmode="numeric" value="<%= address?.phoneNo || '' %>" placeholder="10-digit mobile number"><div id="phoneNo-validation" class="validation-message"></div></div>
+                </div>
               </div>
-              <div class="form-group"><label>Address</label><input id="address" class="form-control" maxlength="200" value="<%= address?.address || '' %>"><div id="address-validation" class="validation-message"></div></div>
-              <div class="form-row">
-                <div class="form-group col-12 col-md-4">
-                  <label>Country</label>
-                  <div class="searchable-select" data-select-id="country">
-                    <input
-                      id="country"
-                      class="form-control searchable-select-input"
-                      type="text"
-                      autocomplete="new-password"
-                      autocorrect="off"
-                      autocapitalize="none"
-                      spellcheck="false"
-                      aria-autocomplete="list"
-                      value="<%= address?.country || 'India' %>">
-                    <span class="searchable-select-toggle"><i class="fas fa-chevron-down"></i></span>
-                    <div class="searchable-select-menu" id="country-menu"></div>
+
+              <div class="af-section">
+                <h3 class="af-section__title"><i class="fas fa-location-dot" aria-hidden="true"></i>Address</h3>
+                <div class="af-grid">
+                  <div class="af-field"><label for="houseFlatNo">House / flat no.</label><input id="houseFlatNo" class="form-control" maxlength="20" value="<%= address?.houseFlatNo || '' %>" placeholder="e.g. 34A"><div id="houseFlatNo-validation" class="validation-message"></div></div>
+                  <div class="af-field"><label for="pincode">Pincode</label><input id="pincode" class="form-control" maxlength="6" inputmode="numeric" value="<%= address?.pincode || '' %>" placeholder="6-digit pincode"><div id="pincode-validation" class="validation-message"></div></div>
+                  <div class="af-field af-span-2"><label for="address">Street, area or landmark</label><input id="address" class="form-control" maxlength="200" value="<%= address?.address || '' %>" placeholder="Building, street, area"><div id="address-validation" class="validation-message"></div></div>
+                </div>
+                <div class="af-grid af-grid--3 mt-3">
+                  <div class="af-field"><label for="district">District / city</label><input id="district" class="form-control" maxlength="40" value="<%= address?.district || '' %>"><div id="district-validation" class="validation-message"></div></div>
+                  <div class="af-field">
+                    <label for="state">State</label>
+                    <div class="searchable-select" data-select-id="state">
+                      <input id="state" class="form-control searchable-select-input" type="text" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="list" value="<%= address?.state || '' %>" placeholder="Search state">
+                      <span class="searchable-select-toggle"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+                      <div class="searchable-select-menu" id="state-menu"></div>
+                    </div>
+                    <div id="state-validation" class="validation-message"></div>
                   </div>
-                  <div id="country-validation" class="validation-message"></div>
-                </div>
-                <div class="form-group col-12 col-md-4">
-                  <label>State</label>
-                  <div class="searchable-select" data-select-id="state">
-                    <input
-                      id="state"
-                      class="form-control searchable-select-input"
-                      type="text"
-                      autocomplete="new-password"
-                      autocorrect="off"
-                      autocapitalize="none"
-                      spellcheck="false"
-                      aria-autocomplete="list"
-                      value="<%= address?.state || '' %>">
-                    <span class="searchable-select-toggle"><i class="fas fa-chevron-down"></i></span>
-                    <div class="searchable-select-menu" id="state-menu"></div>
+                  <div class="af-field">
+                    <label for="country">Country</label>
+                    <div class="searchable-select" data-select-id="country">
+                      <input id="country" class="form-control searchable-select-input" type="text" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="list" value="<%= address?.country || 'India' %>">
+                      <span class="searchable-select-toggle"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+                      <div class="searchable-select-menu" id="country-menu"></div>
+                    </div>
+                    <div id="country-validation" class="validation-message"></div>
                   </div>
-                  <div id="state-validation" class="validation-message"></div>
-                </div>
-                <div class="form-group col-12 col-md-4"><label>District</label><input id="district" class="form-control" maxlength="40" value="<%= address?.district || '' %>"><div id="district-validation" class="validation-message"></div></div>
-              </div>
-              <div class="form-row">
-                <div class="form-group col-md-4 col-sm-4 col-6"><label>Pincode</label><input id="pincode" class="form-control" maxlength="6" value="<%= address?.pincode || '' %>"><div id="pincode-validation" class="validation-message"></div></div>
-                <div class="form-group col-md-4 col-sm-4 col-6"><label>House/Flat No</label><input id="houseFlatNo" class="form-control" maxlength="20" value="<%= address?.houseFlatNo || '' %>"><div id="houseFlatNo-validation" class="validation-message"></div></div>
-                <div class="form-group col-md-4 col-sm-4 col-12"><label>Address Type</label><br>
-                  <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="addressType" id="addressTypeHome" value="home" <%= address?.addressType === 'home' ? 'checked' : '' %>><label class="form-check-label" for="addressTypeHome">Home</label></div>
-                  <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="addressType" id="addressTypeWork" value="work" <%= address?.addressType === 'work' ? 'checked' : '' %>><label class="form-check-label" for="addressTypeWork">Work</label></div>
                 </div>
               </div>
-              <div class="d-flex justify-content-end">
-                <a href="/profile/address" class="btn btn-light mr-3">Cancel</a>
-                <button class="btn btn-primary" type="submit"><%= mode === 'add' ? 'Save Address' : 'Update Address' %></button>
+
+              <div class="af-section">
+                <h3 class="af-section__title"><i class="fas fa-tag" aria-hidden="true"></i>Save as</h3>
+                <div class="af-types" role="radiogroup" aria-label="Address type">
+                  <label class="af-type"><input type="radio" name="addressType" id="addressTypeHome" value="home" <%= address?.addressType === 'home' || !address ? 'checked' : '' %>><span><i class="fas fa-house" aria-hidden="true"></i>Home</span></label>
+                  <label class="af-type"><input type="radio" name="addressType" id="addressTypeWork" value="work" <%= address?.addressType === 'work' ? 'checked' : '' %>><span><i class="fas fa-briefcase" aria-hidden="true"></i>Work</span></label>
+                </div>
+              </div>
+
+              <div class="af-actions">
+                <a href="/profile/address" class="af-cancel">Cancel</a>
+                <button class="btn btn-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i><%= mode === 'add' ? 'Save address' : 'Save changes' %></button>
               </div>
             </form>
           </div>
@@ -159,7 +184,6 @@
     </div>
   </section>
   <%- include('../partials/User/footer') %>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
   <script>
     const INDIA_STATES = [
       'Andhra Pradesh',

@@ -1,93 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order Details - SUBTLETY</title>
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <%- include('../partials/User/head') %>
+  <title>Order details - SUBTLETY</title>
   <style>
-    body { height: 100% !important; margin: 0; padding: 0; font-family: "Poppins", sans-serif; background-color: #f4f4f4 !important; }
-    body>section>div>div:nth-child(1)>a { color: black; }
-    body>section>div>div:nth-child(1)>a:hover { color: #9135ed; }
-    .orderDetails { padding-top: 100px !important; padding-bottom: 100px !important; height: 100% !important; flex-grow: 1 !important; }
-    .container { width: 90% !important; }
-    .order-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.75rem 0 1.5rem; }
-    .order-subhead { display: inline-flex; align-items: center; gap: .5rem; margin-top: .65rem; padding: .5rem .9rem; border-radius: 999px; border: 1px solid #ece7f7; background: #fbf9ff; color: #5f4b88; font-size: .84rem; font-weight: 500; }
-    .order-top-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: flex-end; }
-    .detail-card { background: linear-gradient(180deg, #fff 0%, #fbfbfd 100%); padding: 1.4rem; border-radius: 20px; border: 1px solid #ececf2; box-shadow: 0 18px 44px rgba(15,23,42,.06); min-height: 100%; overflow-wrap: break-word; word-break: break-word; position: relative; overflow: hidden; }
-    .detail-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 140px; height: 140px; background: radial-gradient(circle, rgba(145,53,237,.08), transparent 72%); pointer-events: none; }
-    .detail-card>* { position: relative; z-index: 1; }
-    .detail-card-header { display: flex; align-items: flex-start; gap: .9rem; margin-bottom: 1.2rem; }
-    .detail-card-icon { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: #f4efff; color: #7b3fe4; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(123,63,228,.08); }
-    .detail-card-header h4 { margin-bottom: .25rem; font-size: 1.08rem; font-weight: 600; color: #111827; }
-    .detail-card-header p { margin-bottom: 0; color: #6b7280; font-size: .9rem; }
-    .detail-grid { display: grid; gap: .9rem; }
-    .detail-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: .85rem; border-bottom: 1px solid #f1f3f5; }
-    .detail-row:last-child { padding-bottom: 0; border-bottom: 0; }
-    .detail-row-label { color: #6b7280; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
-    .detail-row-value { color: #111827; font-weight: 600; text-align: right; }
-    .detail-row-value.subtle { font-weight: 500; color: #374151; }
-    .detail-status-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .2rem; }
-    .status-stack { display: flex; flex-direction: column; gap: .45rem; min-width: 160px; }
-    .product-details { margin-top: 20px; background-color: white; padding: 20px; border-radius: 20px; border: 1px solid #ececec; box-shadow: 0 18px 44px rgba(15,23,42,.06); }
-    .product-image { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
-    .action-btn { border-radius: 999px !important; border: 1px solid transparent !important; box-shadow: none !important; outline: none !important; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
-    .action-btn:hover { transform: translateY(-1px); }
+    body { background-color: var(--color-bg) !important; }
+    .orderDetails { min-height: 100vh; padding: calc(var(--nav-height) + 1.75rem) 0 7rem; }
+    .od-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--color-text-muted); }
+    .od-breadcrumb a { color: var(--color-text-muted); }
+    .od-breadcrumb a:hover { color: var(--color-ink); text-decoration: none; }
+    .od-breadcrumb i { font-size: .6rem; opacity: .6; }
+    .od-breadcrumb [aria-current] { color: var(--color-ink); }
+
+    /* Header */
+    .od-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem; }
+    .od-title { margin: 0 0 6px; font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 600; letter-spacing: -.015em; color: var(--color-ink); }
+    .od-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: .88rem; color: var(--color-text-muted); }
+    .od-meta i { margin-right: 4px; }
+    .od-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+    /* Cards */
+    .od-card { padding: 22px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow-wrap: break-word; }
+    .od-card + .od-card { margin-top: 16px; }
+    .od-card__title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 16px; font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+    .od-card__title small { font-size: .8rem; font-weight: 500; color: var(--color-text-muted); }
+
+    /* Progress tracker */
+    .od-track { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; padding: 22px 24px 18px; }
+    .od-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: .82rem; color: var(--color-text-muted); }
+    .od-step::before { content: ""; position: absolute; top: 15px; left: calc(-50% + 18px); right: calc(50% + 18px); height: 2px; background: var(--color-border); }
+    .od-step:first-child::before { display: none; }
+    .od-step.is-done::before { background: var(--color-brand); }
+    .od-step__dot { position: relative; z-index: 1; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--color-border); border-radius: 50%; background: var(--color-surface); font-size: .75rem; color: #a1a1aa; }
+    .od-step.is-done .od-step__dot { border-color: var(--color-brand); background: var(--color-brand); color: #fff; }
+    .od-step.is-done { color: var(--color-ink); font-weight: 500; }
+    .od-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--radius-lg); font-size: .9rem; font-weight: 500; }
+    .od-banner--cancelled { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .od-banner--returned { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .od-banner--failed { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+
+    /* Items */
+    .od-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; padding: 16px 0; border-top: 1px solid var(--color-border); }
+    .od-item:first-of-type { padding-top: 0; border-top: none; }
+    .od-item:last-child { padding-bottom: 0; }
+    .od-item.cancelled .od-item__img, .od-item.cancelled .od-item__name { opacity: .55; }
+    .od-item__img { width: 76px; height: 76px; object-fit: cover; border-radius: var(--radius-md); background: #ebebeb; }
+    .od-item__name { display: block; margin-bottom: 2px; font-size: .95rem; font-weight: 600; color: var(--color-ink); }
+    .od-item__name:hover { color: var(--color-brand); text-decoration: none; }
+    .od-item__sub { margin: 0 0 8px; font-size: .82rem; color: var(--color-text-muted); }
+    .od-item__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+    .od-item__price { font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+    .od-item__note { font-size: .78rem; color: var(--color-text-muted); }
+    .od-item__done { font-size: .8rem; font-weight: 500; color: #15803d; }
+
+    /* Summary + address */
+    .od-aside { position: sticky; top: calc(var(--nav-height) + 1.5rem); }
+    .od-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .9rem; color: var(--color-text); }
+    .od-sum-row strong { font-weight: 500; color: var(--color-ink); }
+    .od-sum-row .is-free { color: #15803d; font-weight: 600; }
+    .od-sum-row .is-discount { color: #15803d; }
+    .od-sum-total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--color-border); font-size: 1.05rem; font-weight: 600; color: var(--color-ink); }
+    .od-pay-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: var(--radius-md); background: #fafafa; font-size: .85rem; color: var(--color-text); }
+    .od-address p { margin: 0; font-size: .9rem; line-height: 1.6; color: var(--color-text); }
+    .od-address .od-address__name { margin-bottom: 4px; font-weight: 600; color: var(--color-ink); }
+    .od-address .od-address__phone { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); font-size: .85rem; color: var(--color-text-muted); }
+
+    /* Buttons */
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px !important; border: 1px solid transparent !important; box-shadow: none !important; font-size: .85rem; font-weight: 500; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
     .action-btn:focus, .action-btn:active, .action-btn.focus, .action-btn:not(:disabled):not(.disabled):active { box-shadow: none !important; outline: none !important; }
-    .action-btn-primary { background-color: #9135ed !important; color: #fff !important; }
-    .action-btn-primary:hover { background-color: #7d2fd0 !important; color: #fff !important; }
-    .action-btn-muted { background-color: #eef1f4 !important; color: #374151 !important; border-color: #dbe1e8 !important; }
-    .action-btn-muted:hover { background-color: #f8d7da !important; color: #8b1e2d !important; border-color: #f1bcc4 !important; }
-    .action-btn-light { background-color: #f7f8fa !important; color: #374151 !important; border-color: #e5e7eb !important; }
-    .action-btn-light:hover { background-color: #eceff3 !important; color: #111827 !important; border-color: #d9dde3 !important; }
-    .action-btn-violet { background-color: #9135ed !important; color: #fff !important; }
-    .action-btn-violet:hover { background-color: #7b2cc8 !important; color: #fff !important; }
+    .action-btn:focus-visible { outline: 2px solid var(--color-brand) !important; outline-offset: 2px; }
+    .action-btn-primary, .action-btn-violet { background-color: var(--color-brand) !important; color: #fff !important; }
+    .action-btn-primary:hover, .action-btn-violet:hover { background-color: var(--color-brand-hover) !important; color: #fff !important; }
+    .action-btn-outline { background: var(--color-surface) !important; color: var(--color-ink) !important; border-color: var(--color-border) !important; }
+    .action-btn-outline:hover { border-color: var(--color-brand) !important; color: var(--color-brand) !important; }
+    .action-btn-muted { background-color: var(--color-surface) !important; color: var(--color-text) !important; border-color: var(--color-border) !important; }
+    .action-btn-muted:hover { background-color: #fff1f1 !important; color: var(--color-danger) !important; border-color: #fecaca !important; }
+    .action-btn-light { background-color: var(--color-surface) !important; color: var(--color-ink) !important; border-color: var(--color-border) !important; }
+    .action-btn-light:hover { border-color: var(--color-brand) !important; color: var(--color-brand) !important; }
+    /* Item actions: one row, equal size, so Return / Write review / Cancel line up */
+    .od-item__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .od-item__actions:empty { display: none; }
+    .od-item .action-btn { height: 36px; min-width: 140px; padding: 0 16px; font-size: .82rem; line-height: 1; white-space: nowrap; }
     .failed { opacity: .5; pointer-events: none; }
-    .status-box { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 500; font-size: .8rem; }
-    .status-pending { background-color: #ffeeba; color: #856404; }
-    .status-shipped { background-color: #b8daff; color: #004085; }
-    .status-delivered { background-color: #c3e6cb; color: #155724; }
-    .status-cancelled { background-color: #f8d7da; color: #721c24; }
-    .status-completed { background-color: #d4edda; color: #155724; }
-    .status-returned { background-color: #8b4513; color: #fff; }
-    .status-failed { background-color: #ff9e9e; color: #a52727; }
-    .status-successful { background-color: #d4edda; color: #155724; }
-    .return-info-box { margin-top: 10px; padding: 10px 15px; border-radius: 8px; font-size: .85rem; width: 100%; }
-    .return-info-box.pending { background-color: #fff9db; border: 1px solid #ffe066; }
-    .return-info-box.processed { background-color: #f1f3f5; border: 1px solid #dee2e6; }
+
+    /* Status chips */
+    .status-box { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .72rem; }
+    .status-pending { background-color: #fef3c7; color: #92400e; }
+    .status-shipped { background-color: #dbeafe; color: #1e40af; }
+    .status-delivered, .status-completed, .status-successful { background-color: #dcfce7; color: #166534; }
+    .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+    .status-returned { background-color: #ede9fe; color: #5b21b6; }
+    .status-failed { background-color: #ffedd5; color: #9a3412; }
+
+    /* Return request info */
+    .return-info-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-md); font-size: .82rem; }
+    .return-info-box.pending { background-color: #fffbeb; border: 1px solid #fde68a; }
+    .return-info-box.processed { background-color: #fafafa; border: 1px solid var(--color-border); }
     .return-message { margin: 0; font-weight: 500; }
-    .return-message-pending { color: #856404; }
-    .return-message-approved { color: #155724; }
-    .return-message-rejected { color: #721c24; }
-    .btn-action-fixed { width: 200px; }
-    .btn-action-fixed span.full-text { display: inline; }
-    .btn-action-fixed span.short-text { display: none; }
-    .modal-clean-input, .modal-clean-input.form-control { border-radius: 14px; border: 1px solid #d9dee7; background: #fff; box-shadow: none !important; transition: border-color .18s ease, background-color .18s ease; background-image: none !important; }
-    .modal-clean-input:focus, .modal-clean-input.form-control:focus { border-color: #cfd6de; box-shadow: none !important; outline: none !important; background-image: none !important; }
-    .modal-clean-input.is-invalid, .modal-clean-input.form-control.is-invalid { border-color: #dc3545; box-shadow: none !important; background-image: none !important; padding-right: .75rem !important; }
+    .return-message-pending { color: #92400e; }
+    .return-message-approved { color: #166534; }
+    .return-message-rejected { color: #991b1b; }
+
+    /* Modals */
+    .modal-content { border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+    .modal-clean-input, .modal-clean-input.form-control { border-radius: 12px; border: 1px solid #dcdce0; background: #fff; box-shadow: none !important; background-image: none !important; }
+    .modal-clean-input:focus, .modal-clean-input.form-control:focus { border-color: var(--color-brand); box-shadow: 0 0 0 4px rgba(var(--color-brand-rgb), .12) !important; outline: none !important; }
+    .modal-clean-input.is-invalid, .modal-clean-input.form-control.is-invalid { border-color: #dc3545; padding-right: .75rem !important; }
     .validation-message { min-height: 1.2rem; margin-top: .45rem; font-size: .83rem; color: #dc3545; font-weight: 500; }
     .review-rating-label { font-size: .92rem; font-weight: 500; color: #374151; }
     .rating-stars i.text-warning { color: #ffc107 !important; }
-    @media (max-width: 576px) {
-      .orderDetails { padding-top: 60px !important; padding-bottom: 60px !important; }
-      .orderDetails h2 { font-size: 1.3rem; }
-      .product-image { width: 70px; height: 70px; }
-      .order-topbar { margin-top: 1.25rem; }
-      .order-top-actions { width: 100%; justify-content: flex-start; }
-      .detail-card { padding: 1.1rem; }
-      .detail-row { flex-direction: column; gap: .35rem; }
-      .detail-row-value { text-align: left; }
-      .btn-action-fixed { width: 100%; max-width: 110px; font-size: .6rem; padding: 3px 6px; }
-      .btn-action-fixed span.full-text { display: none; }
-      .btn-action-fixed span.short-text { display: inline; }
-      .product-details h6 { font-size: .85rem; }
-      .product-details p.text-muted { font-size: .7rem; line-height: 1.3; }
-      .status-box { font-size: .7rem; padding: 2px 8px; }
-      .return-info-box { padding: 8px 10px; font-size: .75rem; }
-      .return-info-box .badge { font-size: .65rem; }
+
+    @media (max-width: 991.98px) {
+      .od-aside { position: static; margin-top: 16px; }
+    }
+
+    @media (max-width: 575.98px) {
+      .orderDetails { padding-top: calc(var(--nav-height) + 1rem); padding-bottom: 4rem; }
+      .od-card { padding: 18px 16px; }
+      .od-track { padding: 18px 10px 14px; }
+      .od-step { font-size: .74rem; }
+      .od-item { grid-template-columns: 60px minmax(0, 1fr); }
+      .od-item__img { width: 60px; height: 60px; }
+      .od-item__side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left; }
+      .od-item .action-btn { min-width: 0; }
+      .od-actions { width: 100%; }
     }
   </style>
 </head>
@@ -95,115 +131,158 @@
   <%- include('../partials/User/navBar') %>
   <section class="orderDetails">
     <div class="container">
-      <div class="mt-4 mt-lg-0">
-        <a href="/user/home" class="text-decoration-none">Home</a> /
-        <a href="/orders" class="text-decoration-none">My Orders</a> /
-        <span style="color: #9135ed" class="text-decoration-none">Order Details</span>
-      </div>
+      <nav class="od-breadcrumb" aria-label="Breadcrumb">
+        <a href="/user/home">Home</a> <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <a href="/profile">Account</a> <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <a href="/orders">Orders</a> <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page"><%= order.orderId %></span>
+      </nav>
       <div id="orderDetailsContent">
-        <div class="order-topbar">
+        <%
+          const methodLabels = { CashOnDelivery: 'Cash on delivery', Razorpay: 'Razorpay', Wallet: 'Wallet' };
+          const paymentLabels = { Successful: 'Paid', Pending: 'Payment pending', Failed: 'Payment failed' };
+          const placedOn = new Date(order.orderDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+          const status = order.orderStatus || 'Pending';
+          const activeItems = order.items.filter(i => i.status !== 'Cancelled');
+          const itemsTotal = activeItems.reduce((sum, i) => sum + Math.floor(i.price || 0) * i.quantity, 0);
+          const couponDiscount = Math.floor(order.couponDiscount || 0);
+          const total = Math.floor(order.totalAmount || 0);
+          // Delivery isn't stored on the order; derive it only when it matches the known fee (₹0 or ₹80)
+          const deliveryGuess = total - (itemsTotal - couponDiscount);
+          const showDelivery = activeItems.length > 0 && (deliveryGuess === 0 || deliveryGuess === 80);
+          const steps = [
+            { label: 'Placed', icon: 'fa-receipt', done: true },
+            { label: 'Shipped', icon: 'fa-truck-fast', done: status === 'Shipped' || status === 'Completed' },
+            { label: 'Delivered', icon: 'fa-house-circle-check', done: status === 'Completed' }
+          ];
+        %>
+
+        <div class="od-head">
           <div>
-            <h2 class="mb-0">Order Details</h2>
-            <div class="order-subhead"><i class="fas fa-receipt"></i><span><%= order.orderId %></span></div>
+            <h1 class="od-title">Order <%= order.orderId %></h1>
+            <p class="od-meta">
+              <span><i class="far fa-calendar" aria-hidden="true"></i>Placed <%= placedOn %></span>
+              <span><i class="far fa-credit-card" aria-hidden="true"></i><%= methodLabels[order.paymentMethod] || order.paymentMethod %></span>
+              <span class="status-box status-<%= status.toLowerCase() %>"><%= status %></span>
+            </p>
           </div>
-          <div class="order-top-actions">
+          <div class="od-actions">
             <% if (order.orderStatus === 'Completed' && order.items.some(item => item.status === 'Delivered')) { %>
-              <button type="button" id="downloadInvoiceBtn" class="btn action-btn action-btn-primary" data-url="/orders/<%= order._id %>/invoice" data-order-code="<%= order.orderId %>"><i class="fa-solid fa-file-pdf mr-2"></i>Download Invoice</button>
+              <button type="button" id="downloadInvoiceBtn" class="btn action-btn action-btn-outline" data-url="/orders/<%= order._id %>/invoice" data-order-code="<%= order.orderId %>"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>Download invoice</button>
             <% } %>
             <% if (order.paymentStatus === 'Failed') { %>
-              <button class="btn action-btn action-btn-primary" id="retryPaymentBtn" data-order-id="<%= order._id %>" data-payment-method="<%= order.paymentMethod %>" data-payment-status="<%= order.paymentStatus %>" data-amount="<%= order.totalAmount %>">Retry Payment</button>
+              <button class="btn action-btn action-btn-primary" id="retryPaymentBtn" data-order-id="<%= order._id %>" data-payment-method="<%= order.paymentMethod %>" data-payment-status="<%= order.paymentStatus %>" data-amount="<%= order.totalAmount %>"><i class="fas fa-rotate-right" aria-hidden="true"></i>Retry payment</button>
             <% } %>
           </div>
         </div>
+
         <div class="row">
-          <div class="col-md-6 mb-4 mb-md-0">
-            <div class="detail-card">
-              <div class="detail-card-header"><span class="detail-card-icon"><i class="fas fa-chart-line"></i></span><div><h4>Order Summary</h4><p>Track the latest payment and fulfillment snapshot for this order.</p></div></div>
-              <div class="detail-grid">
-                <div class="detail-row"><div class="detail-row-label">Order ID</div><div class="detail-row-value"><%= order.orderId %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Order Date</div><div class="detail-row-value subtle"><%= new Date(order.orderDate).toLocaleDateString() %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Payment Method</div><div class="detail-row-value subtle"><%= order.paymentMethod %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Total Price</div><div class="detail-row-value">Rs. <%= Math.floor(order.totalAmount || 0) %></div></div>
-                <div class="detail-status-row">
-                  <div class="status-stack"><span class="detail-row-label">Order Status</span><span class="status-box status-<%= order.orderStatus.toLowerCase() %>"><%= order.orderStatus %></span></div>
-                  <div class="status-stack"><span class="detail-row-label">Payment Status</span><span class="status-box status-<%= order.paymentStatus.toLowerCase() %>"><%= order.paymentStatus %></span></div>
-                </div>
+          <div class="col-lg-8">
+            <% if (order.paymentStatus === 'Failed') { %>
+              <div class="od-banner od-banner--failed"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>Payment didn't go through. Retry the payment to confirm this order.</div>
+            <% } else if (status === 'Cancelled') { %>
+              <div class="od-banner od-banner--cancelled"><i class="fas fa-circle-xmark" aria-hidden="true"></i>This order was cancelled.</div>
+            <% } else if (status === 'Returned') { %>
+              <div class="od-banner od-banner--returned"><i class="fas fa-rotate-left" aria-hidden="true"></i>This order was returned. Refunds go to your wallet.</div>
+            <% } else { %>
+              <div class="od-card od-track" aria-label="Order progress">
+                <% steps.forEach(step => { %>
+                  <div class="od-step <%= step.done ? 'is-done' : '' %>">
+                    <span class="od-step__dot"><i class="fas <%= step.done ? 'fa-check' : step.icon %>" aria-hidden="true"></i></span>
+                    <span><%= step.label %></span>
+                  </div>
+                <% }) %>
               </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="detail-card">
-              <div class="detail-card-header"><span class="detail-card-icon"><i class="fas fa-location-dot"></i></span><div><h4>Shipping Address</h4><p>Delivery details saved for this order.</p></div></div>
-              <div class="detail-grid">
-                <div class="detail-row"><div class="detail-row-label">Recipient</div><div class="detail-row-value subtle"><%= order.shippingAddress.fullname %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Address</div><div class="detail-row-value subtle"><%= order.shippingAddress.address.split(',').slice(0, 4).join(', ') %><br /><%= order.shippingAddress.address.split(',').slice(4).join(', ') %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Pincode</div><div class="detail-row-value subtle"><%= order.shippingAddress.pincode %></div></div>
-                <div class="detail-row"><div class="detail-row-label">Phone</div><div class="detail-row-value subtle"><%= order.shippingAddress.phone %></div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="product-details">
-          <% const returnRequests = order.returnRequests || []; %>
-          <% order.items.forEach(item => { %>
-            <% const returnRequest = returnRequests.find(req => req.productId.toString() === item.productId._id.toString()); %>
-            <% const rStatus = returnRequest ? returnRequest.status : null; %>
-            <% const isRejected = rStatus === 'Rejected'; %>
-            <% const isPending = item.isPending; %>
-            <% const isApproved = item.isApproved; %>
-            <% const isReturnWindowClosed = item.isReturnWindowClosed; %>
-            <% const isCouponApplied = order.couponDiscount > 0; %>
-            <% const canRate = !item.isRated && item.status === 'Delivered' && (!returnRequest || isRejected); %>
-            <div class="row mb-3 pb-3 border-bottom <%= item.status === 'Cancelled' ? 'cancelled' : '' %>">
-              <div class="col-md-2 col-4">
-                <% if (item.productId && item.productId.images && item.productId.images.length > 0) { %>
-                  <img src="<%= item.productId.images[0] %>" alt="<%= item.productId.name %>" class="product-image" />
-                <% } else { %>
-                  <div class="product-image d-flex align-items-center justify-content-center bg-light text-muted">No image</div>
-                <% } %>
-              </div>
-              <div class="col-md-7 col-8">
-                <h6 class="mb-1" style="font-weight: 600;"><%= item.productId.name %></h6>
-                <p class="text-muted small mb-2"><%= item.productId.category.name %> | <%= item.productId.description.substring(0, 100) %>...</p>
-                <div class="d-flex flex-wrap align-items-center">
-                  <span class="mr-3"><strong>Rs. <%= Math.floor(item.price || 0) %></strong> <span class="text-muted small">x <%= item.quantity %></span></span>
-                  <span class="status-box status-<%= item.status.toLowerCase() %>"><%= item.status %></span>
-                </div>
-                <% if (returnRequest) { %>
-                  <div class="return-info-box <%= isPending ? 'pending' : 'processed' %>">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <span class="font-weight-bold" style="font-size: .75rem; color: #666;">RETURN STATUS</span>
-                      <span class="badge badge-<%= isPending ? 'warning' : (isApproved ? 'success' : 'secondary') %>"><%= rStatus.toUpperCase() %></span>
-                    </div>
-                    <p class="return-message <%= isPending ? 'return-message-pending' : (isApproved ? 'return-message-approved' : 'return-message-rejected') %>">
-                      <% if (isPending) { %><i class="fas fa-clock mr-1"></i> Your request is being processed<% } else if (isApproved) { %><i class="fas fa-check-circle mr-1"></i> Your request has been approved<% } else if (isRejected) { %><i class="fas fa-times-circle mr-1"></i> Sorry, your request has been rejected<% } %>
-                    </p>
-                    <% if (isRejected && returnRequest.rejectionReason) { %>
-                      <p class="return-message return-message-rejected mt-2 mb-0">
-                        <strong>Reason:</strong> <%= returnRequest.rejectionReason %>
-                      </p>
+            <% } %>
+
+            <div class="od-card product-details">
+              <h2 class="od-card__title">Items <small><%= order.items.length %> <%= order.items.length === 1 ? 'item' : 'items' %></small></h2>
+              <% const returnRequests = order.returnRequests || []; %>
+              <% order.items.forEach(item => { %>
+                <% const returnRequest = returnRequests.find(req => req.productId.toString() === item.productId._id.toString()); %>
+                <% const rStatus = returnRequest ? returnRequest.status : null; %>
+                <% const isRejected = rStatus === 'Rejected'; %>
+                <% const isPending = item.isPending; %>
+                <% const isApproved = item.isApproved; %>
+                <% const isReturnWindowClosed = item.isReturnWindowClosed; %>
+                <% const isCouponApplied = order.couponDiscount > 0; %>
+                <% const demoMode = typeof isDemoUser !== 'undefined' && isDemoUser; %>
+                <% const canRate = !demoMode && !item.isRated && item.status === 'Delivered' && (!returnRequest || isRejected); %>
+                <div class="od-item <%= item.status === 'Cancelled' ? 'cancelled' : '' %>">
+                  <% if (item.productId && item.productId.images && item.productId.images.length > 0) { %>
+                    <img src="<%= cdnImg(item.productId.images[0], 200) %>" alt="<%= item.productId.name %>" class="od-item__img" loading="lazy" />
+                  <% } else { %>
+                    <div class="od-item__img"></div>
+                  <% } %>
+
+                  <div>
+                    <a class="od-item__name" href="/user/single-product/<%= item.productId._id %>"><%= item.productId.name %></a>
+                    <p class="od-item__sub"><%= item.productId.category ? item.productId.category.name : '' %> · ₹<%= Math.floor(item.price || 0) %> × <%= item.quantity %></p>
+                    <span class="status-box status-<%= item.status.toLowerCase() %>"><%= item.status %></span>
+                    <% if (returnRequest) { %>
+                      <div class="return-info-box <%= isPending ? 'pending' : 'processed' %>">
+                        <p class="return-message <%= isPending ? 'return-message-pending' : (isApproved ? 'return-message-approved' : 'return-message-rejected') %>">
+                          <% if (isPending) { %><i class="fas fa-clock mr-1" aria-hidden="true"></i> Return requested. We're reviewing it.<% } else if (isApproved) { %><i class="fas fa-check-circle mr-1" aria-hidden="true"></i> Return approved. The refund goes to your wallet.<% } else if (isRejected) { %><i class="fas fa-times-circle mr-1" aria-hidden="true"></i> Return request declined.<% } %>
+                        </p>
+                        <% if (isRejected && returnRequest.rejectionReason) { %>
+                          <p class="return-message return-message-rejected mt-1 mb-0"><strong>Reason:</strong> <%= returnRequest.rejectionReason %></p>
+                        <% } %>
+                      </div>
                     <% } %>
                   </div>
+
+                  <div class="od-item__side">
+                    <span class="od-item__price">₹<%= Math.floor((item.price || 0) * item.quantity) %></span>
+                    <div class="od-item__actions">
+                    <% if (item.status !== 'Cancelled' && item.status !== 'Shipped' && item.status !== 'Delivered' && item.status !== 'Returned' && order.paymentStatus !== 'Failed') { %>
+                      <button class="btn action-btn action-btn-muted js-cancel-product" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>">Cancel item</button>
+                    <% } else if (item.status === 'Delivered') { %>
+                      <% if (!returnRequest && !isReturnWindowClosed && !isCouponApplied) { %>
+                        <button class="btn action-btn action-btn-light js-open-return-modal" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>" data-toggle="modal" data-target="#returnReasonModal">Return</button>
+                      <% } %>
+                      <% if (isCouponApplied && !returnRequest) { %><span class="od-item__note">No returns on coupon orders</span><% } %>
+                      <% if (canRate) { %>
+                        <button class="btn action-btn action-btn-violet js-open-review-modal" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>" data-product-name="<%= item.productId.name %>" data-toggle="modal" data-target="#rateReviewModal"><i class="fas fa-star" aria-hidden="true"></i> Write review</button>
+                      <% } else if (demoMode && !item.isRated) { %>
+                        <span class="od-item__note" title="The demo account is shared, so reviews are turned off"><i class="fas fa-circle-info mr-1" aria-hidden="true"></i>Reviews are off in demo mode</span>
+                      <% } else if (item.isRated) { %>
+                        <span class="od-item__done"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>Reviewed</span>
+                      <% } %>
+                    <% } %>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="od-aside">
+              <div class="od-card">
+                <h2 class="od-card__title">Payment summary</h2>
+                <div class="od-sum-row"><span>Items</span><strong>₹<%= itemsTotal %></strong></div>
+                <% if (couponDiscount > 0) { %>
+                  <div class="od-sum-row"><span>Coupon<%= order.couponCode ? ` (${order.couponCode})` : '' %></span><span class="is-discount">− ₹<%= couponDiscount %></span></div>
                 <% } %>
+                <% if (showDelivery) { %>
+                  <div class="od-sum-row"><span>Delivery</span><% if (deliveryGuess === 0) { %><span class="is-free">Free</span><% } else { %><strong>₹<%= deliveryGuess %></strong><% } %></div>
+                <% } %>
+                <div class="od-sum-total"><span>Total</span><span>₹<%= total %></span></div>
+                <div class="od-pay-line">
+                  <span><%= methodLabels[order.paymentMethod] || order.paymentMethod %></span>
+                  <span class="status-box status-<%= order.paymentStatus.toLowerCase() %>"><%= paymentLabels[order.paymentStatus] || order.paymentStatus %></span>
+                </div>
               </div>
-              <div class="col-md-3 mt-3 mt-md-0 d-flex flex-column justify-content-center align-items-md-end">
-                <h5 class="mb-3">Rs. <%= Math.floor((item.price || 0) * item.quantity) %></h5>
-                <% if (item.status !== 'Cancelled' && item.status !== 'Shipped' && item.status !== 'Delivered' && item.status !== 'Returned' && order.paymentStatus !== 'Failed') { %>
-                  <button class="btn btn-sm action-btn action-btn-muted btn-action-fixed js-cancel-product" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>">Cancel Product</button>
-                <% } else if (item.status === 'Delivered') { %>
-                  <% if (!returnRequest && !isReturnWindowClosed && !isCouponApplied) { %>
-                    <button class="btn btn-sm action-btn action-btn-light btn-action-fixed js-open-return-modal" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>" data-toggle="modal" data-target="#returnReasonModal"><span class="full-text">Return Product</span><span class="short-text">Return</span></button>
-                  <% } %>
-                  <% if (isCouponApplied && item.status === 'Delivered' && !returnRequest) { %><span class="text-muted small font-italic">Returns not available (Coupon applied)</span><% } %>
-                  <% if (canRate) { %>
-                    <button class="btn btn-sm action-btn action-btn-violet mt-2 btn-action-fixed js-open-review-modal" data-order-id="<%= order._id %>" data-product-id="<%= item.productId._id %>" data-product-name="<%= item.productId.name %>" data-toggle="modal" data-target="#rateReviewModal"><span class="full-text"><i class="fas fa-star mr-1"></i> Write Review</span><span class="short-text"><i class="fas fa-star mr-1"></i> Review</span></button>
-                  <% } else if (item.isRated) { %>
-                    <span class="mt-2 text-success small font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Already Reviewed</span>
-                  <% } %>
-                <% } %>
+
+              <div class="od-card od-address">
+                <h2 class="od-card__title">Delivery address</h2>
+                <p class="od-address__name"><%= order.shippingAddress.fullname %></p>
+                <p><%= order.shippingAddress.address.split(',').map(part => part.trim()).filter(Boolean).join(', ') %></p>
+                <p><%= order.shippingAddress.pincode %></p>
+                <p class="od-address__phone"><i class="fas fa-phone mr-2" aria-hidden="true"></i><%= order.shippingAddress.phone %></p>
               </div>
             </div>
-          <% }) %>
+          </div>
         </div>
       </div>
     </div>
@@ -215,7 +294,6 @@
     <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="rateReviewModalLabel">Write Review - <span id="reviewProductName"></span></h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div><form id="rateReviewForm"><div class="modal-body"><input type="hidden" id="reviewProductId" name="productId"><input type="hidden" id="reviewOrderId" name="orderId"><div class="form-group text-center"><label class="d-block review-rating-label">Your Rating (Required)</label><div class="rating-stars" style="font-size: 2rem; color: #ddd; cursor: pointer;"><i class="far fa-star star-btn" data-value="1"></i><i class="far fa-star star-btn" data-value="2"></i><i class="far fa-star star-btn" data-value="3"></i><i class="far fa-star star-btn" data-value="4"></i><i class="far fa-star star-btn" data-value="5"></i></div><input type="hidden" id="selectedRating" name="rating" value="0"><div class="validation-message text-center" id="reviewRatingError"></div></div><div class="form-group"><label>Comment (Optional)</label><textarea class="form-control modal-clean-input" id="reviewComment" name="comment" rows="3" maxlength="500" placeholder="Tell us what you like or dislike..."></textarea><div class="validation-message" id="reviewCommentError"></div></div></div><div class="modal-footer"><button type="button" class="btn action-btn action-btn-light" data-dismiss="modal">Close</button><button type="submit" class="btn action-btn action-btn-primary" id="submitReviewBtn" disabled>Submit Review</button></div></form></div></div>
   </div>
   <%- include('../partials/User/footer') %>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     const delayedFetch = (url, options, loaderOptions) => SwalCustom.withDelayedProcessing(() => authAwareFetch(url, options), loaderOptions);
@@ -373,7 +451,7 @@
           if (!walletResponse) return;
           const walletData = await walletResponse.json();
           if (walletResponse.ok && walletData.message === 'Wallet payment successful') {
-            await SwalCustom.success('Success!', `Payment successfully deducted from wallet. Remaining balance: Rs. ${walletData.remainingBalance}`);
+            await SwalCustom.success('Success!', `Payment successfully deducted from wallet. Remaining balance: ₹${walletData.remainingBalance}`);
             window.location.reload();
             return;
           }

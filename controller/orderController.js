@@ -1,3 +1,4 @@
+import { isDemoEmail } from "../utils/demoUser.js";
 import orderService from "../services/orderService.js";
 import HTTP_STATUS from "../Constants/httpStatus.js";
 import MESSAGES from "../Constants/messages.js";
@@ -125,7 +126,7 @@ async getUserOrders(req, res, next) {
     };
 
     if (req.query.ajax) {
-      return res.render("partials/Common/orderTable", viewData);
+      return res.render("partials/User/orderList", viewData);
     }
 
     res.render("user/orders", viewData);
@@ -139,7 +140,7 @@ async getUserOrderDetails(req, res, next) {
     const userId = req.session.user._id;
     const orderId = req.params.id;
     const order = await orderService.getOrderDetail(userId, orderId);
-    res.render("user/orderDetails", { order, user: req.session.user });
+    res.render("user/orderDetails", { order, user: req.session.user, isDemoUser: isDemoEmail(req.session.user.email) });
   } catch (error) {
     next(error);
   }

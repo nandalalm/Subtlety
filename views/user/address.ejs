@@ -2,13 +2,8 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%- include('../partials/User/head') %>
   <title>Address - SUBTLETY</title>
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="/styles/user/userProfile.css">
   <style>
     .is-valid { border-color: green !important; }
@@ -19,14 +14,6 @@
       margin-top: 0.25rem;
       color: #dc3545;
     }
-
-    /* Custom CSS to remove default focus styles */
-    input:focus,
-    .btn:focus,
-    .btn:active {
-      box-shadow: none !important;
-      outline: none !important;
-    }
   </style>
 </head>
 
@@ -34,65 +21,59 @@
   <%- include('../partials/User/navBar') %>
   <section class="profile-section">
     <div class="container profile pt-2">
-      <div class="d-flex justify-content-between align-items-center mb-4 breadcrumbs mt-4 mt-lg-0">
-        <div>
-          <a href="/user/home" class="text-decoration-none">Home</a> /
-          <span style="color: #9135ED;" class="text-decoration-none">My Addresses</span>
-        </div>
-        <div>
-          <h5>Welcome, <span style="color: #9135ED;"><%= user.firstname %>!</span></h5>
-        </div>
+      <div class="account-topbar breadcrumbs">
+        <nav class="account-breadcrumb" aria-label="Breadcrumb">
+          <a href="/user/home">Home</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <a href="/profile">Account</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <span aria-current="page">Addresses</span>
+        </nav>
+        <h5 class="account-greeting">Hi, <span><%= user.firstname %>!</span></h5>
       </div>
 
       <div class="row">
         <!-- Sidebar -->
-        <div class="col-md-3">
+        <div class="col-lg-3">
           <%- include('../partials/User/userSidebar', { activePage: 'address' }) %>
         </div>
 
         <div class="col-lg-9 col-12">
           <div id="content">
-            <h2 class="section-main-title">My Addresses</h2>
-            <div id="manage-address" class="content-section">
-              <a href="/profile/address/add" class="btn btn-primary mb-3"><i class="fas fa-plus mr-1"></i> Add New Address</a>
-              
-              <div id="address-list">
+            <h2 class="section-main-title">Addresses</h2>
+            <div id="manage-address" class="addr-section">
+              <div id="address-list" class="addr-grid">
                 <% if (typeof addresses !== 'undefined' && addresses.length > 0) { %>
                   <% addresses.forEach(function(address) { %>
-                  <div class="address-item mb-3 p-3 border rounded shadow-sm bg-white">
-                    <div class="d-flex justify-content-between">
-                      <h5 class="text-dark font-weight-bold">
-                        <%= address.addressType.charAt(0).toUpperCase() + address.addressType.slice(1) %>
-                      </h5>
-                      <div>
-                        <a class="btn btn-sm btn-outline-warning mr-1" href="/profile/address/edit/<%= address._id %>">Edit</a>
-                        <button class="btn btn-sm btn-outline-danger delete-address" data-id="<%= address._id %>">Delete</button>
+                  <% const type = (address.addressType || 'other').toLowerCase(); %>
+                  <% const typeIcon = type === 'home' ? 'fa-house' : (type === 'work' ? 'fa-briefcase' : 'fa-location-dot'); %>
+                  <article class="address-item addr-card">
+                    <div class="addr-card__top">
+                      <span class="addr-tag"><i class="fas <%= typeIcon %>" aria-hidden="true"></i> <%= type.charAt(0).toUpperCase() + type.slice(1) %></span>
+                      <div class="addr-card__actions">
+                        <a class="addr-icon-btn" href="/profile/address/edit/<%= address._id %>" aria-label="Edit address" title="Edit"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                        <button type="button" class="addr-icon-btn addr-icon-btn--danger delete-address" data-id="<%= address._id %>" aria-label="Delete address" title="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
                       </div>
                     </div>
-                    <div class="row mt-2">
-                        <div class="col-md-6">
-                            <p class="mb-1"><strong>Name:</strong> <%= address.username %></p>
-                            <p class="mb-1"><strong>Phone:</strong> <%= address.phoneNo %></p>
-                        </div>
-                        <div class="col-md-6">
-                             <p class="mb-1"><strong>House/Flat No:</strong> <%= address.houseFlatNo %></p>
-                             <p class="mb-1"><strong>Pincode:</strong> <%= address.pincode %></p>
-                        </div>
-                    </div>
-                    <p class="mt-2 mb-1">
-                      <strong>Address:</strong> <%= address.address %>, <%= address.district %>, <%= address.state %>, <%= address.country %>
+                    <p class="addr-name"><%= address.username %></p>
+                    <p class="addr-lines">
+                      <%= address.houseFlatNo %>, <%= address.address %><br>
+                      <%= address.district %>, <%= address.state %> <%= address.pincode %><br>
+                      <%= address.country %>
                     </p>
-                  </div>
+                    <p class="addr-phone"><i class="fas fa-phone" aria-hidden="true"></i> <%= address.phoneNo %></p>
+                  </article>
                   <% }) %>
+                  <a href="/profile/address/add" class="addr-add">
+                    <span class="addr-add__icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                    <span>Add new address</span>
+                  </a>
                 <% } else { %>
-                  <div class="text-center py-5 shadow-sm bg-white rounded border mb-3">
-                    <i class="fas fa-map-marker-alt fa-3x mb-3 text-muted"></i>
-                    <p class="text-muted mb-0">No addresses added currently.</p>
+                  <div class="addr-empty">
+                    <span class="addr-empty__icon"><i class="fas fa-map-location-dot" aria-hidden="true"></i></span>
+                    <h3>No saved addresses</h3>
+                    <p>Add one now and checkout gets faster.</p>
+                    <a href="/profile/address/add" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add address</a>
                   </div>
                 <% } %>
               </div>
-  
-              <!-- Standardized Pagination -->
+
               <% if (typeof addresses !== 'undefined' && addresses.length > 0) { %>
               <%- include('../partials/Common/pagination') %>
               <% } %>
@@ -134,12 +115,12 @@
                   const addressList = document.getElementById('address-list');
                   const remainingCards = addressList ? addressList.querySelectorAll('.address-item') : [];
                   if (addressList && remainingCards.length === 0) {
-                    addressList.innerHTML = `
-                      <div class="text-center py-5 shadow-sm bg-white rounded border mb-3">
-                        <i class="fas fa-map-marker-alt fa-3x mb-3 text-muted"></i>
-                        <p class="text-muted mb-0">No addresses added currently.</p>
-                      </div>
-                    `;
+                    addressList.innerHTML = `<div class="addr-empty">
+                    <span class="addr-empty__icon"><i class="fas fa-map-location-dot" aria-hidden="true"></i></span>
+                    <h3>No saved addresses</h3>
+                    <p>Add one now and checkout gets faster.</p>
+                    <a href="/profile/address/add" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add address</a>
+                  </div>`;
 
                     const paginationContainer = document.getElementById('paginationContainer');
                     if (paginationContainer) {

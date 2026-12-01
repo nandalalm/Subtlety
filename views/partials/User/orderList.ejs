@@ -1,0 +1,79 @@
+<%#
+  Storefront order list (cards). Rendered inside #userOrderContainer by
+  views/user/orders.ejs and re-rendered for ajax requests by
+  orderController.getUserOrders. Admin keeps partials/Common/orderTable.
+%>
+<%
+  const orderList = typeof orders !== 'undefined' ? orders : [];
+  const methodLabels = { CashOnDelivery: 'Cash on delivery', Razorpay: 'Razorpay', Wallet: 'Wallet' };
+  const paymentLabels = { Successful: 'Paid', Pending: 'Payment pending', Failed: 'Payment failed' };
+  const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+%>
+<div id="orderTableContainer" class="ord-list">
+  <% if (orderList.length === 0) { %>
+    <div class="ord-empty">
+      <% if (typeof totalOrdersUnfiltered !== 'undefined' && totalOrdersUnfiltered === 0) { %>
+        <span class="ord-empty__icon"><i class="fas fa-bag-shopping" aria-hidden="true"></i></span>
+        <h3>No orders yet</h3>
+        <p>When you place an order it will show up here.</p>
+        <a href="/user/shop" class="btn btn-primary">Start shopping</a>
+      <% } else { %>
+        <span class="ord-empty__icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span>
+        <h3>No matching orders</h3>
+        <p>Try a different order ID or clear the filters.</p>
+      <% } %>
+    </div>
+  <% } else { %>
+    <% orderList.forEach(order => { %>
+      <%
+        const items = (order.items || []).filter(i => i.productId);
+        const first = items[0];
+        const extra = items.length - 1;
+        const status = (order.orderStatus || 'Pending');
+        const pay = order.paymentStatus || 'Pending';
+      %>
+      <a class="ord-card" href="/orders/<%= order._id %>" data-row-id="<%= order._id %>">
+        <%
+          // One square frame: 1 image fills it; 2 split it; 3-4 make a 2x2 collage; more shows +N on the last tile
+          const pics = items.filter(i => i.productId.images && i.productId.images[0]).map(i => i.productId.images[0]);
+          const shown = pics.slice(0, 4);
+          const hidden = items.length - shown.length;
+        %>
+        <div class="ord-thumb ord-thumb--<%= Math.max(1, shown.length) %>" aria-hidden="true">
+          <% shown.forEach((src, i) => { %>
+            <span class="ord-thumb__cell">
+              <img src="<%= cdnImg(src, 160) %>" alt="" loading="lazy">
+              <% if (i === shown.length - 1 && hidden > 0) { %><span class="ord-thumb__more">+<%= hidden %></span><% } %>
+            </span>
+          <% }) %>
+          <% if (!shown.length) { %><span class="ord-thumb__cell"><i class="fas fa-box"></i></span><% } %>
+          <% if (items.length > 1) { %><span class="ord-thumb__count"><%= items.length %></span><% } %>
+        </div>
+
+        <div class="ord-card__main">
+          <div class="ord-card__line">
+            <span class="ord-card__id"><%= order.orderId %></span>
+            <span class="status-box status-<%= status.toLowerCase() %>"><%= status %></span>
+          </div>
+          <p class="ord-card__items">
+            <%= first ? first.productId.name : 'Order' %><% if (extra > 0) { %> <span>and <%= extra %> more</span><% } %>
+          </p>
+          <p class="ord-card__meta">
+            <span><i class="far fa-calendar" aria-hidden="true"></i> <%= fmtDate(order.orderDate) %></span>
+            <span><i class="far fa-credit-card" aria-hidden="true"></i> <%= methodLabels[order.paymentMethod] || order.paymentMethod %></span>
+            <span class="ord-pay ord-pay--<%= pay.toLowerCase() %>"><%= paymentLabels[pay] || pay %></span>
+          </p>
+        </div>
+
+        <div class="ord-card__side">
+          <span class="ord-card__total">₹<%= Math.floor(order.totalAmount || 0).toLocaleString('en-IN') %></span>
+          <span class="ord-card__view">View details <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </a>
+    <% }) %>
+  <% } %>
+
+  <% if (typeof totalPages !== 'undefined' && totalPages >= 1 && orderList.length > 0) { %>
+    <%- include('../Common/pagination') %>
+  <% } %>
+</div>

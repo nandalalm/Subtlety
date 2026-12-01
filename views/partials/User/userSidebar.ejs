@@ -1,108 +1,116 @@
+<%#
+  Account navigation. Locals: activePage, user.
+  Desktop: card in the left column. Below 992px: a button that opens it as a
+  slide-out drawer (close with X, Escape, or tapping outside).
+  Styles: /styles/user/userProfile.css
+%>
+<%
+  const sidebarUser = typeof user !== 'undefined' && user ? user : null;
+  const sidebarInitials = sidebarUser
+    ? ((sidebarUser.firstname || '?')[0] + ((sidebarUser.lastname || '')[0] || '')).toUpperCase()
+    : '?';
+  const navItems = [
+    { key: 'profile', href: '/profile', icon: 'fa-user', label: 'Profile' },
+    { key: 'address', href: '/profile/address', icon: 'fa-location-dot', label: 'Addresses' },
+    { key: 'orders', href: '/orders', icon: 'fa-bag-shopping', label: 'Orders' },
+    { key: 'wishlist', href: '/wishlist', icon: 'fa-heart', label: 'Wishlist' },
+    { key: 'wallet', href: '/wallet', icon: 'fa-wallet', label: 'Wallet' },
+  ];
+%>
+<% const currentItem = navItems.find((item) => item.key === activePage); %>
 <div class="user-sidebar-wrapper">
-  <!-- Mobile Toggle Button -->
-  <button class="btn btn-primary d-lg-none sidebar-toggle-btn" id="sidebarToggle">
-    <i class="fas fa-bars"></i>
+  <button type="button" class="account-menu-toggle" id="accountMenuToggle" aria-controls="userSidebar" aria-expanded="false">
+    <span class="account-menu-toggle__icon"><i class="fas fa-bars" aria-hidden="true"></i></span>
+    <span class="account-menu-toggle__text">
+      <small>Account menu</small>
+      <%= currentItem ? currentItem.label : 'Your account' %>
+    </span>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
   </button>
+  <div class="account-drawer-backdrop" id="accountDrawerBackdrop" aria-hidden="true"></div>
 
-  <aside class="user-sidebar" id="userSidebar">
-    <div class="sidebar-inner">
-      <div class="sidebar-header">
-        <h6 class="mb-0">Manage My Account</h6>
-      </div>
-      
-      <nav class="sidebar-nav">
-        <div class="nav-section">
-          <p class="section-title">Account Settings</p>
-          <ul class="list-unstyled">
-            <li class="<%= activePage === 'profile' ? 'active' : '' %>">
-              <a href="/profile" title="Profile">
-                <i class="fas fa-user-circle"></i>
-                <span class="nav-text">Profile</span>
-              </a>
-            </li>
-            <li class="<%= activePage === 'address' ? 'active' : '' %>">
-              <a href="/profile/address" title="Address Book">
-                <i class="fas fa-map-marker-alt"></i>
-                <span class="nav-text">Address Book</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="nav-section">
-          <p class="section-title">Orders & Activity</p>
-          <ul class="list-unstyled">
-            <li class="<%= activePage === 'orders' ? 'active' : '' %>">
-              <a href="/orders" title="Orders">
-                <i class="fas fa-shopping-bag"></i>
-                <span class="nav-text">Orders</span>
-              </a>
-            </li>
-            <li class="<%= activePage === 'wishlist' ? 'active' : '' %>">
-              <a href="/wishlist" title="Wishlist">
-                <i class="fas fa-heart"></i>
-                <span class="nav-text">Wishlist</span>
-              </a>
-            </li>
-            <li class="<%= activePage === 'wallet' ? 'active' : '' %>">
-              <a href="/wallet" title="Wallet">
-                <i class="fas fa-wallet"></i>
-                <span class="nav-text">Wallet</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </nav>
-
-      <div class="sidebar-footer">
-        <form action="/auth/logout" method="POST" id="logout-form-sidebar">
-          <button type="button" id="logout-btn-sidebar" class="btn btn-logout-sidebar" title="Logout">
-            <i class="fas fa-sign-out-alt"></i>
-            <span class="nav-text">Logout</span>
-          </button>
-        </form>
+  <aside class="user-sidebar" id="userSidebar" aria-label="Account" tabindex="-1">
+    <button type="button" class="account-drawer__close" id="accountDrawerClose" aria-label="Close account menu"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    <% if (sidebarUser) { %>
+    <div class="sidebar-user">
+      <span class="sidebar-user__avatar" aria-hidden="true"><%= sidebarInitials %></span>
+      <div class="sidebar-user__text">
+        <strong><%= sidebarUser.firstname %> <%= sidebarUser.lastname || '' %></strong>
+        <span><%= sidebarUser.email %></span>
       </div>
     </div>
+    <% } %>
+
+    <nav class="sidebar-nav">
+      <ul class="list-unstyled">
+        <% navItems.forEach((item) => { %>
+        <li class="<%= activePage === item.key ? 'active' : '' %>">
+          <a href="<%= item.href %>" <%= activePage === item.key ? 'aria-current=page' : '' %>>
+            <i class="fas <%= item.icon %>" aria-hidden="true"></i>
+            <span class="nav-text"><%= item.label %></span>
+          </a>
+        </li>
+        <% }) %>
+        <li class="sidebar-logout-item">
+          <form action="/auth/logout" method="POST" id="logout-form-sidebar">
+            <button type="button" id="logout-btn-sidebar" class="btn-logout-sidebar">
+              <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+              <span class="nav-text">Log out</span>
+            </button>
+          </form>
+        </li>
+      </ul>
+    </nav>
   </aside>
-  
-  <!-- Overlay for Mobile -->
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 </div>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    const sidebar = document.getElementById('userSidebar');
-    const toggleBtn = document.getElementById('sidebarToggle');
-    const overlay = document.getElementById('sidebarOverlay');
-    const logoutBtn = document.getElementById('logout-btn-sidebar');
-    const logoutForm = document.getElementById('logout-form-sidebar');
+    // Mobile drawer
+    var drawer = document.getElementById('userSidebar');
+    var toggle = document.getElementById('accountMenuToggle');
+    var closeBtn = document.getElementById('accountDrawerClose');
+    var backdrop = document.getElementById('accountDrawerBackdrop');
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function() {
-        sidebar.classList.toggle('show');
-        overlay.classList.toggle('show');
-      });
+    function setDrawer(open) {
+      if (!drawer || !toggle) return;
+      drawer.classList.toggle('is-open', open);
+      if (backdrop) backdrop.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (window.subtletyLenis) open ? window.subtletyLenis.stop() : window.subtletyLenis.start();
+      if (open) {
+        // Focus the panel itself: keyboard users tab straight into the links,
+        // without a focus ring flashing on the current page's link
+        drawer.focus({ preventScroll: true });
+      } else {
+        toggle.focus();
+      }
     }
 
-    if (overlay) {
-      overlay.addEventListener('click', function() {
-        sidebar.classList.remove('show');
-        overlay.classList.remove('show');
-      });
-    }
+    if (toggle) toggle.addEventListener('click', function() { setDrawer(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function() { setDrawer(false); });
+    if (backdrop) backdrop.addEventListener('click', function() { setDrawer(false); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) setDrawer(false);
+    });
+    // Leaving mobile width with the drawer open: reset it
+    window.matchMedia('(min-width: 992px)').addEventListener('change', function(mq) {
+      if (mq.matches && drawer && drawer.classList.contains('is-open')) setDrawer(false);
+    });
 
+    var logoutBtn = document.getElementById('logout-btn-sidebar');
+    var logoutForm = document.getElementById('logout-form-sidebar');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function(e) {
         e.preventDefault();
         SwalCustom.confirm(
-          'Are you sure?',
-          "You will be logged out of your account.",
-          'Yes, logout!',
+          'Log out?',
+          'You will be logged out of your account.',
+          'Log out',
           'Cancel'
-        ).then((result) => {
-          if (result.isConfirmed) {
-            logoutForm.submit();
-          }
+        ).then(function(result) {
+          if (result.isConfirmed) logoutForm.submit();
         });
       });
     }

@@ -1,130 +1,20 @@
-.card-div {
-  transition: transform 0.2s;
-}
-
-.card-div:hover {
-  transform: translateY(-5px);
-}
-
-.wishlist-card {
-  border-radius: 0;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  border: none;
-  background: #f4f4f4 !important; /* Match app background */
-}
-
-.card-img-half {
-  position: relative;
-  aspect-ratio: 1/1;
-  overflow: hidden;
-  border-radius: 0;
-}
-
-.card-img-half img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 0;
-}
-
-.price-container {
-  display: flex !important;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 5px;
-}
-
-.card-title {
-  font-size: 0.9rem !important;
-  font-weight: 600;
-  color: #333;
-}
-
-.old-price {
-  text-decoration: line-through;
-  color: #333; /* Black text */
-  font-size: 0.8rem;
-}
-
-.new-price, .current-price {
-  font-weight: 700;
-  color: #333; /* Default black */
-  font-size: 0.95rem;
-}
-
-.new-price {
-  color: #28a745 !important; /* Green for offer price */
-}
-
-.btn-remove-from-wishlist:hover {
-  color: #dc3545 !important;
-  background-color: #fff5f5 !important;
-}
+/* Wishlist page. Card styles come from /styles/user/product-card.css. */
 
 .wishlist-content-area {
   background: transparent;
   padding: 0;
 }
 
+/* Two cards per row on phones (column classes come from wishlistCard.ejs);
+   slightly tighter gutters so they don't feel cramped */
 @media (max-width: 575.98px) {
-  .wishlist-add-to-cart {
-    font-size: 0.68rem !important;
-    letter-spacing: 0;
-    padding-left: 0.2rem;
-    padding-right: 0.2rem;
+  #wishlist-grid {
+    margin-left: -6px;
+    margin-right: -6px;
   }
 
-  .wishlist-meta-row {
-    gap: 4px;
-  }
-
-  .wishlist-rating .stars i {
-    font-size: 0.56rem !important;
-  }
-
-  .wishlist-rating-text {
-    font-size: 0.62rem !important;
-  }
-
-  .wishlist-price-row .old-price {
-    font-size: 0.52rem !important;
-  }
-
-  .wishlist-price-row .new-price,
-  .wishlist-price-row .current-price {
-    font-size: 0.7rem !important;
-  }
-}
-
-@media (max-width: 389.98px) {
-  .wishlist-grid-item {
-    flex: 0 0 100% !important;
-    max-width: 100% !important;
-    width: 100% !important;
-  }
-
-  .wishlist-add-to-cart {
-    font-size: 0.82rem !important;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
-
-  .wishlist-rating .stars i {
-    font-size: 0.68rem !important;
-  }
-
-  .wishlist-rating-text {
-    font-size: 0.74rem !important;
-  }
-
-  .wishlist-price-row .old-price {
-    font-size: 0.62rem !important;
-  }
-
-  .wishlist-price-row .new-price,
-  .wishlist-price-row .current-price {
-    font-size: 0.84rem !important;
+  #wishlist-grid > .wishlist-grid-item {
+    padding-left: 6px;
+    padding-right: 6px;
   }
 }

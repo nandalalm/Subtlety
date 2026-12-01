@@ -2,24 +2,12 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%- include('../partials/User/head') %>
   <title>User Profile - SUBTLETY</title>
 
   <!-- Stylesheets -->
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/user/userProfile.css">
   <style>
-    /* Custom CSS to remove default focus styles */
-    input:focus,
-    .btn:focus,
-    .btn:active {
-      box-shadow: none !important;
-      outline: none !important;
-    }
-
     .password-shell .input-group {
       position: relative;
       align-items: stretch;
@@ -66,66 +54,99 @@
 
   <section class="profile-section">
     <div class="container profile pt-2">
-      <div class="d-flex justify-content-between align-items-center mb-4 breadcrumbs mt-4 mt-lg-0">
-        <div>
-          <a href="/user/home" class="text-decoration-none">Home</a> /
-          <span style="color: #9135ED;" class="text-decoration-none">My Profile</span>
-        </div>
-        <div>
-          <h5>Welcome, <span style="color: #9135ED;"><%= user.firstname %>!</span></h5>
-        </div>
+      <div class="account-topbar breadcrumbs">
+        <nav class="account-breadcrumb" aria-label="Breadcrumb">
+          <a href="/user/home">Home</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <a href="/profile">Account</a> <i class="fas fa-chevron-right" aria-hidden="true"></i> <span aria-current="page">Profile</span>
+        </nav>
+        <h5 class="account-greeting">Hi, <span><%= user.firstname %>!</span></h5>
       </div>
 
       <div class="row">
-        <div class="col-md-3">
+        <div class="col-lg-3">
           <%- include('../partials/User/userSidebar', { activePage: 'profile' }) %>
         </div>
 
         <!-- Main Content -->
         <div class="col-lg-9 col-12">
           <div id="content">
-            <h2 class="section-main-title">My Profile</h2>
-            <div id="myProfile" class="content-section">
-              <h4>Username
-                <a id="edit-btn" class="pl-2 text-decoration-none" href="#" style="font-size: 14px;">Edit</a>
-              </h4>
-              <form id="profile-form" method="POST" action="/profile/update">
-                <div class="form-group">
-                  <div class="d-flex justify-content-between">
-                    <div class="mr-2" style="flex: 1;">
-                      <label>First Name</label>
-                      <input type="text" name="firstname" id="first-name" value="<%= user.firstname %>" placeholder="First Name" class="form-control" disabled pattern="^[a-zA-Z]{3,}$" title="At least 3 letters, no numbers or special characters" required>
+            <h2 class="section-main-title">Profile</h2>
+            <div id="myProfile" class="content-section pf-card">
+              <!-- Name -->
+              <div class="pf-row">
+                <div class="pf-row__head">
+                  <h4 class="pf-row__title">Name</h4>
+                  <p class="pf-row__hint">Shown on your orders and invoices</p>
+                </div>
+                <form id="profile-form" class="pf-row__body" method="POST" action="/profile/update">
+                  <div class="pf-fields">
+                    <div class="pf-field">
+                      <label for="first-name">First name</label>
+                      <input type="text" name="firstname" id="first-name" value="<%= user.firstname %>" placeholder="First name" class="form-control" disabled pattern="^[a-zA-Z]{3,}$" title="At least 3 letters, no numbers or special characters" required>
                       <small id="first-name-error" class="form-text text-danger" style="display: none;">At least 3 letters, no numbers or special characters</small>
                     </div>
-                    <div style="flex: 1;">
-                      <label>Last Name</label>
-                      <input type="text" name="lastname" id="last-name" value="<%= user.lastname || '' %>" placeholder="Last Name (optional)" class="form-control" disabled pattern="^[a-zA-Z]*$" title="No numbers or special characters">
+                    <div class="pf-field">
+                      <label for="last-name">Last name</label>
+                      <input type="text" name="lastname" id="last-name" value="<%= user.lastname || '' %>" placeholder="Not added" class="form-control" disabled pattern="^[a-zA-Z]*$" title="No numbers or special characters">
                       <small id="last-name-error" class="form-text text-danger" style="display: none;">No numbers or special characters</small>
                     </div>
                   </div>
-                  <button id="save-btn" class="btn btn-primary mt-2" style="display: none;">Save</button>
+                  <div class="pf-form-actions" hidden>
+                    <button id="save-btn" class="btn btn-primary btn-sm">Save changes</button>
+                    <button type="button" class="pf-cancel" onclick="document.getElementById('edit-btn').click()">Cancel</button>
+                  </div>
+                </form>
+                <div class="pf-row__action">
+                  <a id="edit-btn" class="pf-edit" href="#" role="button">Edit</a>
                 </div>
-              </form>
-
-              <h4>Phone Number
-                <a id="edit-phone-btn" class="pl-2 text-decoration-none" href="#" style="font-size: 14px;">Edit</a>
-              </h4>
-              <form id="phone-form" method="POST" action="/profile/update-phone">
-                <div class="form-group">
-                  <input type="tel" name="phone" id="phone" value="<%= user.phoneNo || '' %>" placeholder="<%= user.phoneNo ? user.phoneNo : 'Update your phone number' %>" class="form-control" disabled pattern="^[0-9]{10}$" title="10 digits, no spaces or special characters" required>
-                  <small id="phone-error" class="form-text text-danger" style="display: none;">Please enter a valid 10-digit phone number</small>
-                </div>
-                <button id="save-phone-btn" class="btn btn-primary" style="display: none;">Save</button>
-              </form>
-
-              <h4>Email Address</h4>
-              <div class="form-group">
-                <input type="email" name="email" id="email" value="<%= user.email %>" placeholder="Email Address" class="form-control" disabled>
               </div>
 
-              <button class="btn btn-sm btn-primary mt-2" data-toggle="modal" data-target="#changePasswordModal">
-                <i class="fas fa-lock"></i> Change Password
-              </button>
+              <!-- Phone -->
+              <div class="pf-row">
+                <div class="pf-row__head">
+                  <h4 class="pf-row__title">Phone number</h4>
+                  <p class="pf-row__hint">For delivery updates</p>
+                </div>
+                <form id="phone-form" class="pf-row__body" method="POST" action="/profile/update-phone">
+                  <div class="pf-field">
+                    <label for="phone" class="sr-only">Phone number</label>
+                    <input type="tel" name="phone" id="phone" value="<%= user.phoneNo || '' %>" placeholder="Not added" class="form-control" disabled pattern="^[0-9]{10}$" title="10 digits, no spaces or special characters" required>
+                    <small id="phone-error" class="form-text text-danger" style="display: none;">Please enter a valid 10-digit phone number</small>
+                  </div>
+                  <div class="pf-form-actions" hidden>
+                    <button id="save-phone-btn" class="btn btn-primary btn-sm">Save changes</button>
+                    <button type="button" class="pf-cancel" onclick="document.getElementById('edit-phone-btn').click()">Cancel</button>
+                  </div>
+                </form>
+                <div class="pf-row__action">
+                  <a id="edit-phone-btn" class="pf-edit" href="#" role="button">Edit</a>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="pf-row">
+                <div class="pf-row__head">
+                  <h4 class="pf-row__title">Email</h4>
+                  <p class="pf-row__hint">Used to sign in</p>
+                </div>
+                <div class="pf-row__body">
+                  <input type="email" name="email" id="email" value="<%= user.email %>" class="form-control" disabled aria-label="Email address">
+                </div>
+                <div class="pf-row__action"></div>
+              </div>
+
+              <!-- Password -->
+              <div class="pf-row">
+                <div class="pf-row__head">
+                  <h4 class="pf-row__title">Password</h4>
+                  <p class="pf-row__hint">Keep your account secure</p>
+                </div>
+                <div class="pf-row__body">
+                  <span class="pf-mask" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                </div>
+                <div class="pf-row__action">
+                  <button type="button" class="pf-edit" data-toggle="modal" data-target="#changePasswordModal">Change</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -184,15 +205,30 @@
 
   <%- include('../partials/User/footer') %>
 
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
   <!-- SweetAlert2 and swalHelper are now global via navBar partial -->
 
   <!-- JavaScript -->
   <script>
     // ── Store original server-rendered values so Cancel can restore them ──
-    const originalFirstName = document.getElementById('first-name').value;
-    const originalLastName  = document.getElementById('last-name').value;
-    const originalPhone     = document.getElementById('phone').value;
+    let originalFirstName = document.getElementById('first-name').value;
+    let originalLastName  = document.getElementById('last-name').value;
+    let originalPhone     = document.getElementById('phone').value;
+
+    // Show one section's Save/Cancel at a time; opening one cancels any other
+    function setRowEditing(editLink, on) {
+      const row = editLink.closest('.pf-row');
+      if (on) {
+        document.querySelectorAll('.pf-row.is-editing').forEach((other) => {
+          if (other === row) return;
+          const otherEdit = other.querySelector('.pf-edit[id]');
+          if (otherEdit) otherEdit.click();
+        });
+      }
+      row.classList.toggle('is-editing', on);
+      editLink.hidden = on;
+      const actions = row.querySelector('.pf-form-actions');
+      if (actions) actions.hidden = !on;
+    }
 
     // ─────────────────────────────────────────────
     // Helper: clear validation state on an input
@@ -228,16 +264,15 @@
         // Enter edit mode
         firstNameInput.disabled = false;
         lastNameInput.disabled  = false;
-        this.textContent = 'Cancel';
-        saveBtn.style.display = 'inline-block';
+        setRowEditing(this, true);
+        firstNameInput.focus();
       } else {
         // Cancel — restore originals, no reload
         firstNameInput.value    = originalFirstName;
         lastNameInput.value     = originalLastName;
         firstNameInput.disabled = true;
         lastNameInput.disabled  = true;
-        this.textContent = 'Edit';
-        saveBtn.style.display = 'none';
+        setRowEditing(this, false);
         clearInputState(firstNameInput, firstNameError);
         clearInputState(lastNameInput, lastNameError);
       }
@@ -286,8 +321,9 @@
         SwalCustom.success('Success', data.message);
         firstNameInput.disabled = true;
         lastNameInput.disabled  = true;
-        editBtn.textContent     = 'Edit';
-        saveBtn.style.display   = 'none';
+        setRowEditing(editBtn, false);
+        originalFirstName = firstNameInput.value;
+        originalLastName  = lastNameInput.value;
         clearInputState(firstNameInput, firstNameError);
         clearInputState(lastNameInput, lastNameError);
         const welcomeName = document.querySelector('.breadcrumbs h5 span');
@@ -308,14 +344,13 @@
       e.preventDefault();
       if (phoneInput.disabled) {
         phoneInput.disabled = false;
-        this.textContent    = 'Cancel';
-        savePhoneBtn.style.display = 'inline-block';
+        setRowEditing(this, true);
+        phoneInput.focus();
       } else {
         // Cancel — restore original, no reload
         phoneInput.value    = originalPhone;
         phoneInput.disabled = true;
-        this.textContent    = 'Edit';
-        savePhoneBtn.style.display = 'none';
+        setRowEditing(this, false);
         clearInputState(phoneInput, phoneError);
       }
     });
@@ -349,8 +384,8 @@
         if (!data) return;
         SwalCustom.success('Success', data.message);
         phoneInput.disabled = true;
-        editPhoneBtn.textContent   = 'Edit';
-        savePhoneBtn.style.display = 'none';
+        setRowEditing(editPhoneBtn, false);
+        originalPhone = phoneInput.value;
         clearInputState(phoneInput, phoneError);
       })
       .catch(() => SwalCustom.error('Error', 'Failed to update phone number'));

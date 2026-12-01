@@ -37,11 +37,34 @@ function initializePagination(containerId) {
             const pageUrl = this.getAttribute('href');
             if (pageUrl && pageUrl !== 'javascript:void(0)' && pageUrl !== '#' && !this.classList.contains('disabled')) {
                 e.preventDefault();
-                refreshTable(containerId, pageUrl);
                 window.history.pushState({}, '', pageUrl);
+                refreshTable(containerId, pageUrl).then(() => scrollToListTop(containerId));
             }
         });
     });
+}
+
+/**
+ * After a page change the list can get shorter, leaving the view on the
+ * footer. Bring the top of the list back into view (below the fixed navbar).
+ * @param {string} containerId
+ */
+function scrollToListTop(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const nav = document.querySelector('.header-nav, .navbar.fixed-top');
+    const offset = (nav ? nav.offsetHeight : 0) + 16;
+    const target = Math.max(0, container.getBoundingClientRect().top + window.scrollY - offset);
+
+    // Only scroll up; if the list top is already visible, leave the page alone
+    if (window.scrollY <= target) return;
+
+    if (window.subtletyLenis) {
+        window.subtletyLenis.scrollTo(target);
+    } else {
+        window.scrollTo({ top: target, behavior: 'smooth' });
+    }
 }
 
 /**
