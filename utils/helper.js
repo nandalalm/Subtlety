@@ -3,6 +3,7 @@ import crypto from "crypto";
 import Cart from "../model/cart.js";
 import Offer from "../model/offer.js";
 import Review from "../model/review.js";
+import { excludeDemoReviews } from "./demoUser.js";
 
 export const roundToTwo = (num) => {
   return Math.floor(Number(num) || 0);
@@ -146,8 +147,9 @@ export async function getBestOfferBatch(products) {
 export async function getAverageRatingsForProducts(products) {
   if (!products || products.length === 0) return {};
   const productIds = products.map(p => new mongoose.Types.ObjectId(p._id || p.productId?._id || p));
+  const notDemo = await excludeDemoReviews();
   const ratings = await Review.aggregate([
-    { $match: { productId: { $in: productIds }, isListed: true } },
+    { $match: { productId: { $in: productIds }, isListed: true, ...notDemo } },
     { $group: { _id: "$productId", averageRating: { $avg: "$rating" } } }
   ]);
 

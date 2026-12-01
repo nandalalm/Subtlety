@@ -5,6 +5,7 @@ import couponRepository from "../repositories/couponRepository.js";
 import reviewRepository from "../repositories/reviewRepository.js";
 import { getBestOffer, getAverageRatingsForProducts, getBestOfferBatch } from "../utils/helper.js";
 import mongoose from "mongoose";
+import { excludeDemoReviews } from "../utils/demoUser.js";
 
 async function getListedCategoryIds() {
   const listedCategories = await categoryRepository.find({ isListed: true });
@@ -42,69 +43,79 @@ async function getProductAvailabilityState(productId) {
 
 class UserService {
 async getHomeData() {
-    const [categories, listedCategoryIds] = await Promise.all([
-      categoryRepository.find({ isListed: true }),
-      getListedCategoryIds()
+    // Speed: the database is remote, so independent queries run together and
+    // ratings/offers are looked up once for all listed products, then reused
+    // for New arrivals and Best sellers (previously ~15 sequential round trips).
+    const categories = await categoryRepository.find({ isListed: true });
+    const listedCategoryIds = categories.map((category) => category._id);
+
+    const [products, bestSellingProducts, notDemo] = await Promise.all([
+      productRepository.find({ isListed: true, category: { $in: listedCategoryIds } }),
+      aggregateProductFrequency(),
+      excludeDemoReviews()
     ]);
 
-    const products = await productRepository.find({
-      isListed: true,
-      category: { $in: listedCategoryIds }
-    });
+    // Home page review highlight: recent 4-5 star reviews with a comment,
+    // on products that are still listed, at most one per reviewer so the
+    // section shows different people. Reviewer shown as first name + last initial.
+    const [ratingMap, bestOffers, reviewCandidates] = await Promise.all([
+      getAverageRatingsForProducts(products),
+      getBestOfferBatch(products),
+      reviewRepository.findWithPopulate(
+        { isListed: true, rating: { $gte: 4 }, comment: { $exists: true, $ne: "" }, ...notDemo },
+        "userId productId",
+        { rating: -1, createdAt: -1 },
+        0,
+        40
+      )
+    ]);
 
-    const ratingMap = await getAverageRatingsForProducts(products);
-    const bestOffers = await getBestOfferBatch(products);
-    
-    const productsWithOffers = products.map((product, index) => {
-      const bestOffer = bestOffers[index];
-      const averageRating = ratingMap[product._id.toString()] || 0;
-      return { product, bestOffer, averageRating };
-    });
+    const productsWithOffers = products.map((product, index) => ({
+      product,
+      bestOffer: bestOffers[index],
+      averageRating: ratingMap[product._id.toString()] || 0
+    }));
 
-    const bestSellingProducts = await aggregateProductFrequency();
-    let bestSellingWithOffers = [];
+    // Best sellers: top 4 by order count that are still listed
+    // (kept in catalogue order before sorting, so equal counts keep their old order)
+    const topCounts = new Map(bestSellingProducts.slice(0, 4).map((entry) => [String(entry._id), entry.count]));
+    const bestSellingWithOffers = productsWithOffers
+      .filter((item) => topCounts.has(String(item.product._id)))
+      .map((item) => ({ ...item, count: topCounts.get(String(item.product._id)) }))
+      .sort((x, y) => y.count - x.count);
 
-    if (bestSellingProducts.length > 0) {
-      const bestSellingProductIds = bestSellingProducts.slice(0, 4).map(item => item._id);
-      const bestSellingDetails = await productRepository.find({
-        _id: { $in: bestSellingProductIds },
-        isListed: true,
-        category: { $in: listedCategoryIds }
-      });
-      const bestSellingRatingMap = await getAverageRatingsForProducts(bestSellingDetails);
-      const bestSellingOffers = await getBestOfferBatch(bestSellingDetails);
-      
-      bestSellingWithOffers = bestSellingDetails.map((product, index) => {
-        const bestOffer = bestSellingOffers[index];
-        const averageRating = bestSellingRatingMap[product._id.toString()] || 0;
-        const count = bestSellingProducts.find(f => String(f._id) === String(product._id)).count;
-        return { product, bestOffer, count, averageRating };
-      });
-      bestSellingWithOffers.sort((a, b) => b.count - a.count);
-    }
-
-    const latestProducts = await productRepository.find({
-      isListed: true,
-      category: { $in: listedCategoryIds }
-    }, { createdAt: -1 }, 0, 4);
-    const latestRatingMap = await getAverageRatingsForProducts(latestProducts);
-    const latestOffers = await getBestOfferBatch(latestProducts);
-    
-    const latestWithOffers = latestProducts.map((product, index) => {
-      const bestOffer = latestOffers[index];
-      const averageRating = latestRatingMap[product._id.toString()] || 0;
-      return { product, bestOffer, averageRating };
-    });
-    latestWithOffers.sort((a, b) => a.product.name.localeCompare(b.product.name));
+    // New arrivals: 4 newest, shown alphabetically (as before)
+    const latestWithOffers = productsWithOffers
+      .slice()
+      .sort((x, y) => new Date(y.product.createdAt) - new Date(x.product.createdAt))
+      .slice(0, 4)
+      .sort((x, y) => x.product.name.localeCompare(y.product.name));
 
     const fallbackProducts = productsWithOffers.slice(0, 4);
+
+    const listedCategorySet = new Set(listedCategoryIds.map(String));
+    const featuredReviews = reviewCandidates
+      .filter((review) => review.userId && review.productId && review.productId.isListed
+        && listedCategorySet.has(String(review.productId.category)))
+      .filter((review, index, list) =>
+        list.findIndex((other) => String(other.userId._id) === String(review.userId._id)) === index)
+      .slice(0, 3)
+      .map((review) => ({
+        reviewer: `${review.userId.firstname || "Customer"}${review.userId.lastname ? ` ${review.userId.lastname[0]}.` : ""}`,
+        rating: review.rating,
+        comment: review.comment,
+        productId: review.productId._id,
+        productName: review.productId.name,
+        productImage: review.productId.images?.[0] || ""
+      }));
 
     return {
       categories,
       productsWithOffers,
       bestSellingProducts: bestSellingWithOffers.slice(0, 4),
       latestProducts: latestWithOffers,
-      fallbackProducts
+      fallbackProducts,
+      featuredReviews
     };
   }
 
@@ -216,12 +227,14 @@ async getProductDetails(id) {
       };
     }
 
+    // Reviews by the shared demo account are never shown (see utils/demoUser.js)
+    const notDemo = await excludeDemoReviews();
     const [bestOffer, activeCoupons, reviews, ratingStats] = await Promise.all([
       getBestOffer(product),
       couponRepository.find({ isActive: true, expiresAt: { $gte: new Date() } }),
-      reviewRepository.findWithPopulate({ productId: id, isListed: true }, "userId", { createdAt: -1 }, 0, 5),
+      reviewRepository.findWithPopulate({ productId: id, isListed: true, ...notDemo }, "userId", { createdAt: -1 }, 0, 5),
       reviewRepository.aggregate([
-        { $match: { productId: new mongoose.Types.ObjectId(id), isListed: true } },
+        { $match: { productId: new mongoose.Types.ObjectId(id), isListed: true, ...notDemo } },
         { $group: { _id: null, averageRating: { $avg: "$rating" } } }
       ])
     ]);
@@ -240,7 +253,7 @@ async getProductDetails(id) {
       return { coupon: c, effective };
     }).sort((a, b) => b.effective - a.effective).slice(0, 2).map(item => item.coupon);
 
-    const totalReviews = await reviewRepository.countDocuments({ productId: id, isListed: true });
+    const totalReviews = await reviewRepository.countDocuments({ productId: id, isListed: true, ...notDemo });
 
     return {
       product,

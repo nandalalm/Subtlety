@@ -2,10 +2,21 @@ import reviewRepository from "../repositories/reviewRepository.js";
 import orderRepository from "../repositories/orderRepository.js";
 import HTTP_STATUS from "../Constants/httpStatus.js";
 import MESSAGES from "../Constants/messages.js";
+import User from "../model/user.js";
+import { excludeDemoReviews, isDemoEmail } from "../utils/demoUser.js";
 
 class ReviewService {
 async postReview(userId, reviewData) {
     const { productId, orderId, rating, comment } = reviewData;
+
+    // The shared demo account can't post public reviews
+    const reviewer = await User.findById(userId, { email: 1 }).lean();
+    if (reviewer && isDemoEmail(reviewer.email)) {
+      const error = new Error("Reviews are turned off for the demo account.");
+      error.statusCode = HTTP_STATUS.FORBIDDEN;
+      throw error;
+    }
+
     const normalizedComment = typeof comment === "string" ? comment.trim() : "";
 
     if (!rating || Number(rating) < 1 || Number(rating) > 5) {
@@ -92,7 +103,8 @@ async getLoadMoreReviews(productId, page = 1) {
 
     const query = {
       productId,
-      isListed: true
+      isListed: true,
+      ...(await excludeDemoReviews())
     };
 
     const reviews = await reviewRepository.findWithPopulate(
