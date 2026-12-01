@@ -290,7 +290,7 @@
       );
 
       const isFullNameValid = /^[A-Za-z]{3,}$/.test(fullName);
-      const isAddressValid = /^[A-Za-z0-9,]{10,}$/.test(address);
+      const isAddressValid = isValidCheckoutAddress(address);
       const isPincodeValid = /^\d{6}$/.test(pincode);
       const isPhoneValid = /^\d{10}$/.test(phoneNo);
       const isPaymentMethodSelected = paymentMethod !== null;
@@ -312,7 +312,7 @@
       if (input.value.trim() === '') {
         input.classList.remove('is-valid', 'is-invalid');
         errorElement.textContent = '';
-      } else if (!regex.test(input.value)) {
+      } else if (!isValidCheckoutAddress(input.value)) {
         input.classList.add('is-invalid');
         input.classList.remove('is-valid');
         errorElement.textContent = 'Username must contain only letters and be at least 3 characters long';
@@ -324,18 +324,23 @@
       checkFormValidity();
     }
 
+    // Same characters the saved-address form allows across house no., street,
+    // district and state (which can include spaces, "/", "." and "-")
+    function isValidCheckoutAddress(value) {
+      const text = String(value || '').trim();
+      return text.length >= 10 && /^[A-Za-z0-9 ,./-]+$/.test(text) && /[A-Za-z0-9]/.test(text);
+    }
+
     function validateAddress() {
       const input = document.getElementById('address');
       const errorElement = document.getElementById('addressError');
-      const regex = /^[A-Za-z0-9,]{10,}$/;
-      
       if (input.value.trim() === '') {
         input.classList.remove('is-valid', 'is-invalid');
         errorElement.textContent = '';
       } else if (!regex.test(input.value)) {
         input.classList.add('is-invalid');
         input.classList.remove('is-valid');
-        errorElement.textContent = 'Address must be at least 10 characters long, contain only letters, numbers, and commas (no spaces allowed)';
+        errorElement.textContent = 'At least 10 characters. Letters, numbers, spaces, commas, dots, hyphens and / only.';
       } else {
         input.classList.add('is-valid');
         input.classList.remove('is-invalid');
