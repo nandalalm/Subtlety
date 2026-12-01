@@ -2,338 +2,222 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
   <title>Home - SUBTLETY</title>
-
-  <!-- Bootstrap CSS -->
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Google Fonts: Poppins -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-  <!-- Toastify CSS -->
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-
   <link rel="stylesheet" href="/styles/user/home.css">
-  <style>
-    .out-of-stock {
-      opacity: 0.5;
-      filter: grayscale(50%);
-    }
-
-    .out-of-stock-label {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: rgba(255, 0, 0, 0.7);
-      color: white;
-      padding: 5px 10px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .view-more-btn:hover {
-      background-color: #7b2cc8;
-      border-color: #7b2cc8;
-    }
-
-    /* Return Policy Section Styles */
-    .return-policy {
-      padding: 60px 0;
-      background-color: #f9f9f9;
-    }
-
-    .policy-card {
-      background: white;
-      padding: 30px;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      transition: transform 0.3s ease;
-      height: 100%;
-      border: 1px solid #eee;
-    }
-
-    .policy-card:hover {
-      transform: translateY(-10px);
-    }
-
-    .policy-icon {
-      font-size: 3rem;
-      color: #9135ED;
-      margin-bottom: 20px;
-    }
-
-    .policy-title {
-      font-weight: 600;
-      margin-bottom: 15px;
-      color: #333;
-    }
-
-    .policy-text {
-      color: #666;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-
-    .policy-highlight {
-      color: #9135ED;
-      font-weight: 600;
-    }
-  </style>
 </head>
 
-<body>
+<body class="home-page">
   <%- include('../partials/User/navBar') %>
 
-  <!-- Hero Section -->
-  <section class="hero-section text-center py-0" style="background-color: black;">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-lg-12 text-center pt-5">
-          <h1>Experience the magic of anime with Subtlety</h1>
-          <h4>—Where every piece tells a story.</h4>
-          <form action="/user/shop" method="GET" class="search-bar mt-4" onsubmit="if(!this.search.value.trim()) return false;">
-            <input type="text" name="search" placeholder="Search for Merch.." />
-            <button type="submit">Search</button>
-          </form>
+  <%
+    const listedLatest = (latestProducts || []).filter(({ product }) => product && product.isListed);
+    const heroProducts = listedLatest.filter(({ product }) => product.images && product.images[0]).slice(0, 3);
+  %>
+
+  <!-- Hero -->
+  <section class="home-hero">
+    <div class="container home-hero__inner">
+      <div class="home-hero__copy">
+        <span class="home-hero__eyebrow">Anime merch, made to wear</span>
+        <h1 class="home-hero__title">Wear the stories<br>you love.</h1>
+        <p class="home-hero__lead">Shirts, keychains, desk mats and more, picked for fans. Every piece tells a story.</p>
+        <div class="home-hero__ctas">
+          <a href="#new-arrivals" class="home-btn home-btn--light">Shop new arrivals <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="#category" class="home-btn home-btn--ghost">Browse categories</a>
         </div>
       </div>
+
+      <% if (heroProducts.length) { %>
+      <div class="home-hero__mosaic home-hero__mosaic--<%= heroProducts.length %>" aria-label="Featured products">
+        <% heroProducts.forEach(({ product }, index) => { %>
+          <a href="/user/single-product/<%= product._id %>" class="home-hero__tile home-hero__tile--<%= index + 1 %>">
+            <img src="<%= cdnImg(product.images[0], 800) %>" alt="<%= product.name %>" <%- index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %>>
+            <span class="home-hero__tile-name"><%= product.name %></span>
+          </a>
+        <% }) %>
+      </div>
+      <% } %>
     </div>
   </section>
 
-  <!-- CATEGORIES Section -->
-  <section id="category" class="categories">
-    <% if (categories && categories.length > 0) { %>
-    <div class="container category-container">
-      <div class="this-month">
-        <div class="this-month-box">
-          <div class="this-month-square"></div>
-          <span style="color: #9135ED;">Categories</span>
-        </div>
-        <div class="mt-3">
-          <h2 class="text-left mb-0">SHOP BY CATEGORIES</h2>
-        </div>
-      </div>
-      <div class="category-scroll-shell mt-4" id="category-scroll-shell">
-        <button
-          type="button"
-          class="category-scroll-btn category-scroll-btn-prev"
-          id="category-scroll-prev"
-          aria-label="Scroll categories left">
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <div id="category-scroll-container" class="category-scroll-container">
-          <% categories.forEach(category => { %>
-          <% if(category.isListed){%>
-          <div class="category-item">
-            <a class="card-links" href="/user/shop?category=<%= category._id %>">
-              <div class="category-card vertical">
-                <img src="<%= category.image %>" class="category-img" alt="Category Image">
-                <h5 class="category-title"><%= category.name %></h5>
-              </div>
-            </a>
-          </div>
-          <% } %>
-          <% }) %>
-        </div>
-        <button
-          type="button"
-          class="category-scroll-btn category-scroll-btn-next"
-          id="category-scroll-next"
-          aria-label="Scroll categories right">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
+  <!-- Trust strip (facts from cartService/orderService: free delivery ≥ ₹600, 7-day returns, COD, Razorpay/Wallet) -->
+  <section class="trust-strip" aria-label="Why shop with us">
+    <div class="container trust-strip__inner">
+      <div class="trust-item"><i class="fas fa-truck-fast" aria-hidden="true"></i><div><strong>Free delivery</strong><span>On orders over ₹600</span></div></div>
+      <div class="trust-item"><i class="fas fa-rotate-left" aria-hidden="true"></i><div><strong>7-day returns</strong><span>Refunds to your wallet</span></div></div>
+      <div class="trust-item"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i><div><strong>Cash on delivery</strong><span>Pay when it arrives</span></div></div>
+      <div class="trust-item"><i class="fas fa-lock" aria-hidden="true"></i><div><strong>Secure payments</strong><span>Razorpay and wallet</span></div></div>
     </div>
-    <% } else { %>
-    <p class="text-center">No categories available.</p>
+  </section>
+
+  <!-- Categories: two rows of pills drifting in opposite directions -->
+  <% const listedCategories = (categories || []).filter(c => c.isListed); %>
+  <section id="category" class="home-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Categories</span>
+          <h2 class="section-title">Shop by category</h2>
+        </div>
+        <a href="/user/shop" class="section-link">All products <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <% if (!listedCategories.length) { %>
+      <p class="section-empty">No categories available yet.</p>
+      <% } %>
+    </div>
+
+    <% if (listedCategories.length) { %>
+    <%
+      // Each row repeats the list so one half is wider than a large screen;
+      // the track slides by exactly half, so the loop is seamless.
+      const setsPerHalf = Math.max(1, Math.ceil(14 / listedCategories.length));
+      const rows = [listedCategories, listedCategories.slice().reverse()];
+    %>
+    <div class="cat-marquee">
+      <% rows.forEach((rowCats, rowIndex) => { %>
+      <div class="cat-marquee__row <%= rowIndex ? 'cat-marquee__row--reverse' : '' %>">
+        <div class="cat-marquee__track">
+          <% for (let copy = 0; copy < setsPerHalf * 2; copy++) { %>
+            <% rowCats.forEach(category => { %>
+              <% const isCopy = rowIndex > 0 || copy > 0; %>
+              <a class="cat-pill <%= rowIndex ? 'cat-pill--plain' : '' %>" href="/user/shop?category=<%= category._id %>" <%- isCopy ? 'tabindex="-1" aria-hidden="true" data-copy' : '' %>>
+                <% if (!rowIndex) { %><span class="cat-pill__img"><img src="<%= cdnImg(category.image, 120) %>" alt="" loading="lazy"></span><% } else { %><span class="cat-pill__dot" aria-hidden="true"></span><% } %>
+                <span class="cat-pill__name"><%= category.name %></span>
+                <i class="fas fa-arrow-right cat-pill__arrow" aria-hidden="true"></i>
+              </a>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+    </div>
     <% } %>
   </section>
-  
-<!-- NEW-ARRIVALS Section -->
-<section id="new-arrivals"  class="new-arrivals">
-  <div class="container new-arrival-container">
-    <div class="this-month">
-      <div class="this-month-box">
-        <div class="this-month-square"></div>
-        <span style="color: #9135ED;">Latest Arrivals</span>
-      </div>
-      <h2 class="text-left mt-3">SHOP BY LATEST ARRIVALS</h2>
-    </div>
-    <div class="row g-5" id="latest-products-grid">
-      <% if (latestProducts && latestProducts.length > 0) { %>
-      <% latestProducts.forEach(({ product, bestOffer, averageRating }) => { %>
-      <% if (product && product.isListed) { %>
-            <%- include('../partials/User/productCard', { product: product, bestOffer: bestOffer, cartItemMap: cartItemMap, averageRating: averageRating }) %>
-      <% } %>
-      <% }) %>
-      <% } else { %>
-      <p class="ml-3">No new arrivals available.</p>
-      <% } %>
-    </div>
-    <div class="text-center my-4 mt-5 pt-3">
-      <a href="/user/shop" class="btn btn-secondary view-more-btn">Go to shop  <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
-  </div>
-</section>
 
-<!-- TOP SELLING Section -->
-<section id="top-selling" class="top-selling">
-  <div class="container top-selling-container">
-    <div class="this-month">
-      <div class="this-month-box">
-        <div class="this-month-square"></div>
-        <span style="color: #9135ED;">Best Selling</span>
+  <!-- New arrivals -->
+  <section id="new-arrivals" class="home-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Just landed</span>
+          <h2 class="section-title">New arrivals</h2>
+        </div>
+        <a href="/user/shop" class="section-link">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
-      <h2 class="text-left mt-3">SHOP BY BEST SELLING PRODUCTS</h2>
+      <div class="row g-4" id="latest-products-grid">
+        <% if (listedLatest.length) { %>
+          <% listedLatest.forEach(({ product, bestOffer, averageRating }) => { %>
+            <%- include('../partials/User/productCard', { product, bestOffer, cartItemMap, averageRating }) %>
+          <% }) %>
+        <% } else { %>
+          <p class="section-empty col-12">No new arrivals yet. Check back soon.</p>
+        <% } %>
+      </div>
     </div>
-    
-    <!-- Render Best Selling Products if Available -->
-    <div style="color: #3097ff #4d64f9;" class="row g-5" id="best-selling-grid">
-      <% if (bestSellingProducts && bestSellingProducts.length) { %>
-        <% bestSellingProducts.forEach(({ product, bestOffer, count, averageRating }) => { %>
+  </section>
+
+  <!-- Best sellers -->
+  <section id="top-selling" class="home-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Fan favourites</span>
+          <h2 class="section-title">Best sellers</h2>
+        </div>
+        <a href="/user/shop" class="section-link">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <% const bestList = (bestSellingProducts && bestSellingProducts.length) ? bestSellingProducts : (fallbackProducts || []); %>
+      <div class="row g-4" id="best-selling-grid">
+        <% bestList.forEach(({ product, bestOffer, averageRating }) => { %>
           <% if (product && product.isListed) { %>
-                  <%- include('../partials/User/productCard', { product: product, bestOffer: bestOffer, cartItemMap: cartItemMap, averageRating: averageRating }) %>
+            <%- include('../partials/User/productCard', { product, bestOffer, cartItemMap, averageRating }) %>
           <% } %>
         <% }) %>
-      <% } else { %>
-        <% (fallbackProducts || []).forEach(({ product, bestOffer, averageRating }) => { %>
-          <% if (product && product.isListed) { %>
-            <%- include('../partials/User/productCard', { product: product, bestOffer: bestOffer, cartItemMap: cartItemMap, averageRating: averageRating }) %>
-          <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review highlight (from userService.getHomeData → featuredReviews) -->
+  <% if (typeof featuredReviews !== 'undefined' && featuredReviews.length) { %>
+  <section class="home-section" aria-labelledby="reviewsTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">From the fandom</span>
+          <h2 class="section-title" id="reviewsTitle">Loved by fans</h2>
+        </div>
+      </div>
+      <div class="review-grid">
+        <% featuredReviews.forEach((review) => { %>
+        <figure class="review-card">
+          <div class="review-card__top">
+            <span class="review-card__mark" aria-hidden="true"><i class="fas fa-quote-left"></i></span>
+            <span class="review-card__stars" aria-label="Rated <%= review.rating %> out of 5">
+              <% for (let i = 1; i <= 5; i++) { %><i class="<%= i <= review.rating ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i><% } %>
+            </span>
+          </div>
+          <blockquote class="review-card__quote"><%= review.comment %></blockquote>
+          <figcaption class="review-card__foot">
+            <span class="review-card__person">
+              <span class="review-card__avatar" aria-hidden="true"><%= (review.reviewer || '?').charAt(0).toUpperCase() %></span>
+              <span>
+                <strong><%= review.reviewer %></strong>
+                <small><i class="fas fa-circle-check" aria-hidden="true"></i> Verified purchase</small>
+              </span>
+            </span>
+            <a href="/user/single-product/<%= review.productId %>" class="review-card__product" title="<%= review.productName %>">
+              <% if (review.productImage) { %><img src="<%= cdnImg(review.productImage, 80) %>" alt="" loading="lazy"><% } %>
+              <span><%= review.productName %></span>
+            </a>
+          </figcaption>
+        </figure>
         <% }) %>
-      <% } %>
-    </div>
-
-    <div class="text-center my-4 mt-5 pt-3">
-      <a href="/user/shop" class="btn btn-secondary view-more-btn">Go to shop  <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
-  </div>
-</section>
-
-<!-- RETURN POLICY Section -->
-<section id="return-policy" class="return-policy">
-  <div class="container">
-    <div class="this-month mb-5">
-      <div class="this-month-box">
-        <div class="this-month-square"></div>
-        <span style="color: #9135ED;">Customer Protection</span>
-      </div>
-      <h2 class="text-left mt-3">OUR RETURN POLICY</h2>
-    </div>
-
-    <div class="row text-center g-4">
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="policy-card">
-          <div class="policy-icon">
-            <i class="fas fa-calendar-check"></i>
-          </div>
-          <h4 class="policy-title">7-Day Window</h4>
-          <p class="policy-text">
-            Changed your mind? No worries! We offer a <span class="policy-highlight">7-day return window</span> from the date of delivery for all eligible items.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="policy-card">
-          <div class="policy-icon">
-            <i class="fas fa-ticket-alt"></i>
-          </div>
-          <h4 class="policy-title">Coupon Restriction</h4>
-          <p class="policy-text">
-            To maintain our best prices, returns are <span class="policy-highlight">not available</span> for orders where a coupon was applied.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="policy-card">
-          <div class="policy-icon">
-            <i class="fas fa-box-open"></i>
-          </div>
-          <h4 class="policy-title">Easy Process</h4>
-          <p class="policy-text">
-            Simply head to your <span class="policy-highlight">Order Details</span> page and click the Return button. Our team will review your request promptly.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="policy-card">
-          <div class="policy-icon">
-            <i class="fas fa-wallet"></i>
-          </div>
-          <h4 class="policy-title">Quick Refunds</h4>
-          <p class="policy-text">
-            Once approved, your refund will be credited back to your <span class="policy-highlight">Wallet</span> instantly, ready for your next anime merch haul!
-          </p>
-        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+  <% } %>
+
+  <!-- Return policy (facts: 7 days from delivery, admin review, refund to wallet). The coupon exception is shown on the order page. -->
+  <section id="return-policy" class="home-section home-section--last">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Peace of mind</span>
+          <h2 class="section-title">How returns work</h2>
+        </div>
+        <a href="/orders" class="section-link">Your orders <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+
+      <ol class="return-steps">
+        <li class="return-step">
+          <span class="return-step__num">01</span>
+          <span class="return-step__icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+          <h3 class="return-step__title">Request within 7 days</h3>
+          <p class="return-step__text">Open the order in <strong>Your orders</strong> and tap Return within 7 days of delivery.</p>
+        </li>
+        <li class="return-step">
+          <span class="return-step__num">02</span>
+          <span class="return-step__icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span>
+          <h3 class="return-step__title">We review it</h3>
+          <p class="return-step__text">Our team checks the request and updates the status on your order page.</p>
+        </li>
+        <li class="return-step">
+          <span class="return-step__num">03</span>
+          <span class="return-step__icon"><i class="fas fa-wallet" aria-hidden="true"></i></span>
+          <h3 class="return-step__title">Refund to your wallet</h3>
+          <p class="return-step__text">Once approved, the amount lands in your <strong>wallet</strong> instantly, ready for your next order.</p>
+        </li>
+      </ol>
+
+    </div>
+  </section>
 
   <%- include('../partials/User/footer') %>
 
-  <!-- Bootstrap JS -->
-  <script src="https://code.jquery.com/jquery-3.5.2.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-  <!-- Toastify JS -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
   <script src="/js/cartControls.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const scrollShell = document.getElementById('category-scroll-shell');
-      const scrollContainer = document.getElementById('category-scroll-container');
-      const prevButton = document.getElementById('category-scroll-prev');
-      const nextButton = document.getElementById('category-scroll-next');
-
-      if (!scrollShell || !scrollContainer || !prevButton || !nextButton) return;
-
-      const getScrollStep = () => {
-        const firstItem = scrollContainer.querySelector('.category-item');
-        if (!firstItem) return Math.max(scrollContainer.clientWidth * 0.75, 220);
-        const itemWidth = firstItem.getBoundingClientRect().width;
-        const gap = parseFloat(window.getComputedStyle(scrollContainer).columnGap || window.getComputedStyle(scrollContainer).gap || 0);
-        return Math.max(itemWidth + gap, 220);
-      };
-
-      const syncScrollControls = () => {
-        const maxScrollLeft = scrollContainer.scrollWidth - scrollContainer.clientWidth;
-        const isScrollable = maxScrollLeft > 8;
-
-        scrollShell.classList.toggle('is-scrollable', isScrollable);
-        prevButton.disabled = !isScrollable || scrollContainer.scrollLeft <= 8;
-        nextButton.disabled = !isScrollable || scrollContainer.scrollLeft >= maxScrollLeft - 8;
-      };
-
-      prevButton.addEventListener('click', function() {
-        scrollContainer.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
-      });
-
-      nextButton.addEventListener('click', function() {
-        scrollContainer.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
-      });
-
-      scrollContainer.addEventListener('scroll', syncScrollControls, { passive: true });
-      window.addEventListener('resize', syncScrollControls);
-
-      syncScrollControls();
-      setTimeout(syncScrollControls, 250);
-    });
-  </script>
 
 </body>
 

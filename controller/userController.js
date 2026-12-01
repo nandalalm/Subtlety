@@ -7,9 +7,10 @@ class UserController {
 async getHome(req, res, next) {
   try {
     const user = req.session.user || null;
-    const cartItemMap = await getCartItemMap(user ? user._id : null);
-    
-    const data = await userService.getHomeData();
+    const [cartItemMap, data] = await Promise.all([
+      getCartItemMap(user ? user._id : null),
+      userService.getHomeData()
+    ]);
 
     res.render("user/home", {
       user,
@@ -107,7 +108,14 @@ async loadMoreRelatedProducts(req, res, next) {
 
     const data = await userService.getMoreRelatedProducts(productId, categoryId, parseInt(page));
 
-    res.status(HTTP_STATUS.OK).json({ ...data, cartItemMap });
+    // Render with the shared product card so appended cards match the page
+    res.render("partials/User/productGridAppend", {
+      productsWithOffers: data.products,
+      cartItemMap
+    }, (error, html) => {
+      if (error) return next(error);
+      res.status(HTTP_STATUS.OK).json({ ...data, cartItemMap, html });
+    });
   } catch (error) {
     next(error);
   }

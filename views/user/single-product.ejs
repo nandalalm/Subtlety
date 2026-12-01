@@ -2,675 +2,456 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/images/mini-logo-bg-removed.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%- include('../partials/User/head') %>
   <meta name="user-id" content="<%= user ? user._id : '' %>">
-  <title>Product View - SUBTLETY</title>
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <title><%= product.name %> - SUBTLETY</title>
   <link rel="stylesheet" href="/styles/user/single-product.css">
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-  <style>
-    body>section.single-product-section>div>div:nth-child(1)>a {
-      color: black !important;
-    }
-
-    body>section.single-product-section>div>div:nth-child(1)>a:hover {
-      color: #9135ED !important;
-    }
-
-    .out-of-stock {
-      opacity: 0.5;
-    }
-
-    .out-of-stock-label {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: rgba(255, 0, 0, 0.7);
-      color: white;
-      padding: 5px 10px;
-      border-radius: 5px;
-      font-weight: bold;
-      z-index: 1;
-    }
-
-    .img-magnifier-container {
-      position: relative;
-      cursor: none;
-      /* Hide cursor when over the container */
-    }
-
-    .img-magnifier-glass {
-      position: absolute;
-      border: 3px solid #000;
-      border-radius: 50%;
-      cursor: none;
-      pointer-events: none; /* Crucial: ensures glass doesn't block mouse events */
-      width: 150px;
-      height: 150px;
-      display: none;
-      z-index: 1000;
-      border: none;
-    }
-
-    #mainImage {
-      cursor: none;
-      /* Hide cursor when over the main image */
-    }
-    /* Styling for the coupon list */
-.list-group-item {
-  display: flex;
-  justify-content: space-between; /* Space out the items */
-  align-items: center;
-  padding: 10px 15px;
-}
-
-/* Ensure the items are evenly spaced and fill the container */
-.list-group-item .d-flex {
-  width: 100%;
-  justify-content: space-between;
-}
-
-/* Optional: Style the coupon code and discount */
-.coupon-code {
-  font-weight: bold;
-}
-
-.discount {
-  color: #28a745; /* Green color for discounts */
-}
-
-.expiry-date {
-  font-size: 0.9rem;
-  color: #999; /* Light grey color for expiry */
-}
-
-.single-product-state {
-  min-height: calc(100vh - 260px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.single-product-state-card,
-.related-empty-state {
-  width: 100%;
-  border: 1px dashed #d8d8d8;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-}
-
-.single-product-state-card {
-  max-width: 760px;
-  min-height: 320px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  margin: 1.5rem auto 0;
-}
-
-.related-empty-state {
-  min-height: 260px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 2rem 1.25rem;
-}
-
-.single-product-section {
-  min-height: calc(100vh - 220px);
-}
-
-  </style>
 </head>
 
-<body>
+<body class="pdp-page">
   <%
-    const breadcrumbProductName = product.name.length > 35 ? `${product.name.substring(0, 35)}...` : product.name;
+    const isAvailable = product.isListed && product.category && product.category.isListed !== false;
+    const formatPrice = (value) => '₹' + Math.floor(value).toLocaleString('en-IN');
+    const images = (product.images || []).filter(Boolean);
+    const isOutOfStock = product.stock === 0;
+    const cartQty = (typeof cartItemMap !== 'undefined' && cartItemMap) ? cartItemMap[product._id.toString()] : 0;
+    const reviewCount = typeof totalReviewsCount !== 'undefined' ? totalReviewsCount : 0;
+    const discountPct = bestOffer ? Math.round((1 - bestOffer.discountedPrice / product.price) * 100) : 0;
+    const initials = (first, last) => ((first || '?')[0] + ((last || '')[0] || '')).toUpperCase();
   %>
 
   <%- include('../partials/User/navBar') %>
-  <section
-    class="single-product-section"
-    data-product-id="<%= product?._id || '' %>"
-    data-category-id="<%= product?.category?._id || '' %>">
-    <div class="container mt-5">
-      <% if (!product.isListed || !product.category || product.category.isListed === false) { %>
+
+  <section class="single-product-section" data-product-id="<%= product?._id || '' %>" data-category-id="<%= product?.category?._id || '' %>">
+    <div class="container">
+      <% if (!isAvailable) { %>
       <div class="single-product-state">
         <div class="single-product-state-card">
           <div>
-            <div class="mb-3">
-              <i class="fas fa-box-open" style="font-size: 2.6rem; color: #9135ED;"></i>
-            </div>
-            <h3 class="font-weight-bold mb-2">Product Unavailable</h3>
+            <div class="mb-3"><i class="fas fa-box-open" style="font-size: 2.6rem; color: var(--color-brand);" aria-hidden="true"></i></div>
+            <h3 class="font-weight-bold mb-2">Product unavailable</h3>
             <p class="text-muted mb-4">
               <%= !product.category || product.category.isListed === false
                 ? 'This product category is currently unavailable, so we cannot show this item right now.'
                 : 'The product you are looking for is currently unavailable.' %>
             </p>
-            <a href="/user/home" class="btn btn-dark px-4">Back to Home</a>
+            <a href="/user/home" class="btn btn-dark px-4">Back to home</a>
           </div>
         </div>
       </div>
       <% } else { %>
-      <div>
-        <a href="/user/home" class="text-decoration-none">Home</a> /
-        <a href="#" class="text-decoration-none"><%= categoryName %></a> /
-        <span style="color: #9135ED;" class="text-decoration-none"><%= breadcrumbProductName %></span>
-      </div>
 
-      <div class="row mt-4">
-        <!-- Image Column -->
-        <div class="col-md-6 image-view">
-          <div class="main-image">
-            <div class="img-magnifier-container">
-              <img id="mainImage" src="<%= product.images[0] %>" class="product-image" alt="Product Image">
-            </div>
+      <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
+        <a href="/user/home">Home</a>
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <a href="/user/shop?category=<%= product.category._id %>"><%= categoryName %></a>
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page"><%= product.name %></span>
+      </nav>
+
+      <div class="pdp-layout">
+        <!-- Gallery -->
+        <div class="pdp-gallery">
+          <div class="pdp-main" id="pdpMain" role="button" tabindex="0" aria-label="Open full-screen image viewer">
+            <img id="mainImage" src="<%= cdnImg(images[0], 1200) %>" alt="<%= product.name %>" fetchpriority="high">
+            <% if (bestOffer) { %><span class="pdp-main__badge">-<%= discountPct %>%</span><% } %>
+            <span class="pdp-main__expand" aria-hidden="true"><i class="fas fa-expand"></i></span>
           </div>
-          <div class="thumbnails">
-            <% product.images.forEach((image, index) => { %>
-            <img src="<%= image %>" 
-                 class="thumbnail <%= index === 0 ? 'active' : '' %>" 
-                 alt="Thumbnail <%= index + 1 %>" 
-                 onclick="changeMainImage('<%= image %>', this)">
+          <% if (images.length > 1) { %>
+          <div class="pdp-thumbs" role="list">
+            <% images.forEach((image, index) => { %>
+            <button type="button" class="pdp-thumb <%= index === 0 ? 'active' : '' %>" data-index="<%= index %>" role="listitem" aria-label="Show image <%= index + 1 %> of <%= images.length %>">
+              <img src="<%= cdnImg(image, 160) %>" alt="" loading="lazy">
+            </button>
             <% }) %>
           </div>
+          <% } %>
         </div>
 
-        <!-- Details Column -->
-        <div style="display: flex; flex-direction: column; justify-content: start;" class="col-md-5">
-          <h5 class="card-title product-title-wrap"><%= product.name %></h5>
-          <div class="mb-2">
-            <span class="text-warning">
-              <% for(let i=1; i<=5; i++) { %>
-                <i class="<%= i <= Math.round(averageRating) ? 'fas' : 'far' %> fa-star" style="font-size: 0.9rem;"></i>
-              <% } %>
-              <span class="ml-1 font-weight-bold" style="color: #555;"><%= averageRating %></span>
-            </span>
-            <span class="text-muted small ml-2">(<%= totalReviewsCount %> Reviews)</span>
-          </div>
-          <div class="price mb-2">
+        <!-- Info -->
+        <div class="pdp-info">
+          <span class="pdp-category"><%= categoryName %></span>
+          <h1 class="pdp-title"><%= product.name %></h1>
+
+          <a href="#reviews" class="pdp-rating">
+            <% if (reviewCount > 0) { %>
+              <span class="pdp-stars" aria-hidden="true">
+                <% for (let i = 1; i <= 5; i++) { %><i class="<%= i <= Math.round(averageRating) ? 'fas' : 'far' %> fa-star"></i><% } %>
+              </span>
+              <span><strong><%= averageRating %></strong> · <%= reviewCount %> review<%= reviewCount === 1 ? '' : 's' %></span>
+            <% } else { %>
+              <span class="pdp-rating__none">No reviews yet</span>
+            <% } %>
+          </a>
+
+          <div class="pdp-price">
             <% if (bestOffer) { %>
-                <span class="old-price text-muted">₹<%= Math.floor(product.price) %></span>
-                <span class="new-price">₹<%= Math.floor(bestOffer.discountedPrice) %></span>
-                <span class="discount-separator">-</span>
-                <span class="discount-text text-success">
-                  <%= bestOffer.value %><%= bestOffer.offerType === 'percentage' ? '%' : '₹' %> off
-                </span>
+              <span class="pdp-price__now"><%= formatPrice(bestOffer.discountedPrice) %></span>
+              <span class="pdp-price__was"><%= formatPrice(product.price) %></span>
+              <span class="pdp-price__save">Save <%= formatPrice(product.price - bestOffer.discountedPrice) %></span>
             <% } else { %>
-                <span class="current-price">₹<%= Math.floor(product.price) %></span>
+              <span class="pdp-price__now"><%= formatPrice(product.price) %></span>
             <% } %>
           </div>
-          <div class="line"></div>
+          <p class="pdp-tax-note">Inclusive of all taxes. Free delivery on orders over ₹600.</p>
 
-          <div>
-            <% if (product.stock > 0) { %>
-            <span class="in-stock">In Stock</span>
+          <div class="pdp-stock-row">
+            <% if (!isOutOfStock) { %>
+              <span class="pdp-stock in-stock">In stock</span>
+              <% if (product.stock <= 5) { %><span class="pdp-stock-low">Only <%= product.stock %> left</span><% } %>
             <% } else { %>
-            <span class="text-danger">Out of Stock</span>
+              <span class="pdp-stock text-danger">Out of stock</span>
             <% } %>
           </div>
 
-          <div class="line"></div>
-          <p class="description" style="font-size: 1.1em;"><%= product.description %></p>
-
-          <div class="line"></div>
-          <style>
-            .btn-add-to-wishlist:focus, .btn-dark:focus, .buy-buy:focus {
-              outline: none !important;
-              box-shadow: none !important;
-            }
-          </style>
-          <div class="wishlist-container mb-3">
-            <button type="button" class="btn btn-outline-dark btn-add-to-wishlist px-4 py-2 font-weight-bold" data-product-id="<%= product._id %>" style="border-radius: 8px; width: auto; min-width: 180px;">
-              <i class="fas fa-heart mr-2"></i> Add to Wishlist
-            </button>
-          </div>
-
-          <div class="line"></div>
-          <p class="offer" style="font-weight: bold;">Top Coupons Available for This Product:</p>
-          <% if (activeCoupons.length > 0) { %>
-            <ul class="list-group">
-              <% activeCoupons.forEach(coupon => { %>
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                  <!-- Horizontal layout with space between coupon info -->
-                  <div class="d-flex justify-content-between w-100">
-                    <!-- Coupon Code -->
-                    <span class="coupon-code"><%= coupon.code %></span>
-          
-                    <!-- Discount Amount and Max Discount for percentage type -->
-                    <span class="discount">
-                      <% if (coupon.discountType === 'flat') { %>
-                        ₹ <%= coupon.discountAmount %> off
-                      <% } else if (coupon.discountType === 'percentage') { %>
-                        <%= coupon.discountAmount %>% off (Upto ₹<%= coupon.maxDiscount %>)
-                      <% } %>
-                    </span>
-          
-                    <!-- Expiry Date -->
-                    <span class="expiry-date">Expires on: <%= new Date(coupon.expiresAt).toLocaleDateString() %></span>
-                  </div>
-                </li>
-              <% }) %>
-            </ul>
-          <% } else { %>
-            <p>No active coupons available for this product.</p>
-          <% } %>          
-
-          <div class="line"></div>
-          <div class="d-flex align-items-center" style="gap: 12px;">
-            <!-- Buy Now is always fixed here — never moves -->
-            <button style="background-color: #9135ED; color: white; height: 42px; width: 170px; border-radius: 8px;" class="btn buy-buy font-weight-bold <%= product.stock === 0 ? 'disabled' : '' %>" data-product-id="<%= product._id %>">
-              <i class="fa-solid fa-bolt" style="color: #ffffff;"></i> Buy Now
-            </button>
-            <!-- Cart controls container swaps Add to Cart ↔ quantity pill -->
-            <div class="cart-controls-container d-flex align-items-center" data-product-id="<%= product._id %>" data-stock="<%= product.stock %>" data-sp-layout="true" style="width: 170px;">
-              <div class="cart-action-wrapper w-100">
-                <% if (typeof cartItemMap !== 'undefined' && cartItemMap && cartItemMap[product._id.toString()]) { %>
-                  <div class="cart-quantity-controls d-flex align-items-center" style="height: 42px;">
-                    <div class="d-flex align-items-center btn btn-dark p-0 h-100 w-100" style="border-radius: 8px; overflow: hidden;">
-                      <button type="button" class="btn btn-dark btn-decrement m-0 border-0 h-100" data-product-id="<%= product._id %>" style="border-radius: 0; border-right: 1px solid rgba(255,255,255,0.3); min-width: 40px;">−</button>
-                      <span class="quantity-display flex-grow-1 text-center font-weight-bold" style="font-size: 1rem; color: #fff;"><%= cartItemMap[product._id.toString()] %></span>
-                      <button type="button" class="btn btn-dark btn-increment m-0 border-0 h-100" data-product-id="<%= product._id %>" style="border-radius: 0; border-left: 1px solid rgba(255,255,255,0.3); min-width: 40px;">+</button>
-                    </div>
-                  </div>
-                <% } else { %>
-                  <button class="btn btn-dark btn-add-to-cart w-100 font-weight-bold <%= product.stock === 0 ? 'disabled' : '' %>" data-product-id="<%= product._id %>" style="height: 42px; border-radius: 8px;">
-                    <i class="fas fa-shopping-cart mr-1"></i> Add To Cart
-                  </button>
-                <% } %>
-              </div>
+          <!-- Actions: becomes a fixed bottom bar on mobile -->
+          <div class="pdp-actions">
+            <div class="pdp-actions__mobile-price">
+              <span class="pdp-price__now"><%= formatPrice(bestOffer ? bestOffer.discountedPrice : product.price) %></span>
+              <% if (bestOffer) { %><span class="pdp-price__was"><%= formatPrice(product.price) %></span><% } %>
             </div>
+            <div class="pdp-actions__buttons">
+              <div class="cart-controls-container pdp-cart" data-product-id="<%= product._id %>" data-stock="<%= product.stock %>" data-sp-layout="true">
+                <div class="cart-action-wrapper">
+                  <% if (cartQty) { %>
+                    <div class="cart-quantity-controls pdp-stepper">
+                      <button type="button" class="btn-decrement" data-product-id="<%= product._id %>" aria-label="Decrease quantity">−</button>
+                      <span class="quantity-display" aria-live="polite"><%= cartQty %></span>
+                      <button type="button" class="btn-increment" data-product-id="<%= product._id %>" aria-label="Increase quantity">+</button>
+                    </div>
+                  <% } else { %>
+                    <button type="button" class="btn-add-to-cart pdp-add <%= isOutOfStock ? 'disabled' : '' %>" data-product-id="<%= product._id %>">
+                      <i class="fas fa-shopping-bag" aria-hidden="true"></i> Add to cart
+                    </button>
+                  <% } %>
+                </div>
+              </div>
+              <button type="button" class="buy-buy pdp-buy <%= isOutOfStock ? 'disabled' : '' %>" data-product-id="<%= product._id %>">
+                <i class="fas fa-bolt" aria-hidden="true"></i> Buy now
+              </button>
+              <button type="button" class="btn-add-to-wishlist pdp-wish" data-product-id="<%= product._id %>" aria-label="Add to wishlist" title="Add to wishlist">
+                <i class="far fa-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <% if (activeCoupons.length > 0) { %>
+          <div class="pdp-block">
+            <h2 class="pdp-block__title">Coupons for this product</h2>
+            <div class="pdp-coupons">
+              <% activeCoupons.forEach(coupon => { %>
+              <div class="pdp-coupon">
+                <div class="pdp-coupon__body">
+                  <span class="pdp-coupon__code"><%= coupon.code %></span>
+                  <span class="pdp-coupon__desc">
+                    <% if (coupon.discountType === 'flat') { %>₹<%= coupon.discountAmount %> off<% } else { %><%= coupon.discountAmount %>% off, up to ₹<%= coupon.maxDiscount %><% } %>
+                    · until <%= new Date(coupon.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %>
+                  </span>
+                </div>
+                <button type="button" class="pdp-coupon__copy" data-code="<%= coupon.code %>" aria-label="Copy coupon code <%= coupon.code %>">
+                  <i class="far fa-copy" aria-hidden="true"></i><span>Copy</span>
+                </button>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+          <% } %>
+
+          <div class="pdp-block">
+            <details class="pdp-details" open>
+              <summary>Description</summary>
+              <p><%= product.description %></p>
+            </details>
+            <details class="pdp-details">
+              <summary>Delivery</summary>
+              <p>Free delivery on orders over ₹600. Orders below that have an ₹80 delivery fee. Cash on delivery is available.</p>
+            </details>
+            <details class="pdp-details">
+              <summary>Returns</summary>
+              <p>Return eligible items within 7 days of delivery from your order details page. Refunds go to your wallet once approved. Orders placed with a coupon can't be returned.</p>
+            </details>
           </div>
         </div>
       </div>
 
-      <!-- Reviews Section -->
-      <div class="mt-5 pb-5 border-top pt-4">
-        <div class="reviews mt-2 d-flex justify-content-between align-items-center">
-          <h4 class="font-weight-bold">Customer Reviews</h4>
+      <!-- Reviews -->
+      <section class="pdp-reviews" id="reviews">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Reviews</span>
+            <h2 class="section-title">What customers say</h2>
+          </div>
+          <% if (reviewCount > 0) { %>
+          <div class="pdp-reviews__summary">
+            <span class="pdp-reviews__score"><%= averageRating %></span>
+            <span>
+              <span class="pdp-stars" aria-hidden="true"><% for (let i = 1; i <= 5; i++) { %><i class="<%= i <= Math.round(averageRating) ? 'fas' : 'far' %> fa-star"></i><% } %></span>
+              <span class="pdp-reviews__count"><%= reviewCount %> review<%= reviewCount === 1 ? '' : 's' %></span>
+            </span>
+          </div>
+          <% } %>
         </div>
-        <div class="review-list mt-3" id="reviewList">
+
+        <div class="pdp-review-list" id="reviewList">
           <% if (reviews && reviews.length > 0) { %>
-              <% reviews.forEach((review, index) => { %>
-              <div class="review-item bg-white border-bottom py-3 mb-2 px-3">
-                <div class="d-flex justify-content-between align-items-start">
-                  <div class="d-flex align-items-start">
-                    <span class="mr-3 font-weight-bold text-dark" style="min-width: 20px;"><%= index + 1 %>.</span>
-                    <div>
-                      <strong class="text-dark"><%= review.userId ? `${review.userId.firstname} ${review.userId.lastname || ''}` : 'Anonymous User' %></strong>
-                      <div class="text-warning mb-1" style="font-size: 0.8rem;">
-                        <% for(let i=1; i<=5; i++) { %>
-                          <i class="<%= i <= review.rating ? 'fas' : 'far' %> fa-star"></i>
-                        <% } %>
-                        <span class="badge badge-light border ml-2 text-success" style="font-size: 0.65rem; vertical-align: middle;">Verified Purchase</span>
-                      </div>
-                    </div>
+            <% reviews.forEach((review) => { %>
+              <% const reviewer = review.userId ? `${review.userId.firstname} ${review.userId.lastname || ''}`.trim() : 'Anonymous'; %>
+              <article class="pdp-review">
+                <div class="pdp-review__head">
+                  <span class="pdp-review__avatar" aria-hidden="true"><%= review.userId ? initials(review.userId.firstname, review.userId.lastname) : '?' %></span>
+                  <div class="pdp-review__who">
+                    <strong><%= reviewer %></strong>
+                    <span class="pdp-review__verified"><i class="fas fa-circle-check" aria-hidden="true"></i> Verified purchase</span>
                   </div>
-                  <span class="text-muted" style="font-size: 0.85rem;"><%= new Date(review.createdAt).toLocaleDateString('en-GB') %></span>
+                  <time class="pdp-review__date"><%= new Date(review.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></time>
                 </div>
-                <% if (review.comment) { %>
-                  <p class="mb-0 text-muted mt-2 pl-4" style="font-size: 0.95rem; line-height: 1.5; margin-left: 10px;"><%= review.comment %></p>
-                <% } %>
-              </div>
+                <span class="pdp-stars" aria-label="Rated <%= review.rating %> out of 5"><% for (let i = 1; i <= 5; i++) { %><i class="<%= i <= review.rating ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i><% } %></span>
+                <% if (review.comment) { %><p class="pdp-review__text"><%= review.comment %></p><% } %>
+              </article>
             <% }) %>
           <% } else { %>
-            <div class="text-center py-5 bg-light rounded" style="border: 1px dashed #ddd;">
-              <i class="fas fa-comment-slash fa-2x text-muted mb-2"></i>
-              <p class="text-muted mb-0">No reviews yet for this product. Be the first to share your experience!</p>
+            <div class="pdp-review-empty">
+              <i class="far fa-comment-dots" aria-hidden="true"></i>
+              <p>No reviews yet. Bought this? Share your thoughts from your order details page.</p>
             </div>
           <% } %>
         </div>
-        
+
         <% if (hasMoreReviews) { %>
-          <div class="text-center mt-4" id="loadMoreReviewsContainer">
-            <button id="loadMoreReviewsBtn" class="btn btn-outline-dark rounded-pill px-5 py-2 font-weight-bold" 
-                    style="border-width: 2px;"
-                    data-page="2" data-product-id="<%= product._id %>">
-              Load More Reviews
-            </button>
-          </div>
+        <div class="text-center mt-4" id="loadMoreReviewsContainer">
+          <button id="loadMoreReviewsBtn" class="pdp-more-btn" data-page="2" data-product-id="<%= product._id %>">Load more reviews</button>
+        </div>
         <% } %>
-      </div>
+      </section>
       <% } %>
     </div>
   </section>
 
   <% if (product.category && product.category.isListed !== false) { %>
-  <!-- RELATED PRODUCTS Section -->
-  <section class="related-products pb-4">
+  <section class="related-products">
     <div class="container">
-      <div class="this-month">
-        <div class="this-month-box ml-3">
-          <div class="this-month-square"></div>
-          <span style="color: #9135ED;">Related Products</span>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">You may also like</span>
+          <h2 class="section-title">More from <%= categoryName %></h2>
         </div>
-        <h2 class="text-left mt-3 ml-3 pb-3">SHOP BY RELATED PRODUCTS</h2>
+        <a href="/user/shop?category=<%= product.category._id %>" class="section-link">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
-      <div class="row g-5" id="related-product-grid" data-product-id="<%= product._id %>" data-category-id="<%= product.category._id %>">
+      <div class="row g-4" id="related-product-grid" data-product-id="<%= product._id %>" data-category-id="<%= product.category._id %>">
         <% if (relatedProductsWithOffers && relatedProductsWithOffers.length > 0) { %>
-        <% relatedProductsWithOffers.forEach(({ product, bestOffer, averageRating }) => { %>
-          <%- include('../partials/User/productCard', { product: product, bestOffer: bestOffer, cartItemMap: cartItemMap, averageRating: averageRating }) %>
-        <% }) %>
+          <% relatedProductsWithOffers.forEach(({ product, bestOffer, averageRating }) => { %>
+            <%- include('../partials/User/productCard', { product, bestOffer, cartItemMap, averageRating }) %>
+          <% }) %>
         <% } else { %>
-        <div class="col-12 mb-5 pb-5">
+        <div class="col-12 mb-5">
           <div class="related-empty-state">
             <div>
-              <div class="mb-3">
-                <i class="fas fa-layer-group" style="font-size: 2.2rem; color: #9135ED;"></i>
-              </div>
-              <h5 class="font-weight-bold mb-2">No Related Products Available</h5>
-              <p class="text-muted mb-0">There are no related products to show currently. Please check back later.</p>
+              <div class="mb-3"><i class="fas fa-layer-group" style="font-size: 2.2rem; color: var(--color-brand);" aria-hidden="true"></i></div>
+              <h5 class="font-weight-bold mb-2">No related products yet</h5>
+              <p class="text-muted mb-0">Check back soon for more from this category.</p>
             </div>
           </div>
         </div>
         <% } %>
       </div>
       <% if (hasMoreRelated) { %>
-      <div id="load-more-related-container" class="text-center mt-4">
-        <button id="load-more-related-btn" class="btn text-white view-more-btn" 
-                style="background-color: #9135ED;"
-                data-page="2" 
-                data-product-id="<%= product._id %>" 
-                data-category-id="<%= product.category._id %>">View More</button>
+      <div id="load-more-related-container" class="text-center mt-2">
+        <button id="load-more-related-btn" class="pdp-more-btn" data-page="2" data-product-id="<%= product._id %>" data-category-id="<%= product.category._id %>">View more</button>
       </div>
       <% } %>
     </div>
   </section>
   <% } %>
 
+  <!-- Full-screen image viewer -->
+  <% if (isAvailable && images.length) { %>
+  <div class="pdp-lightbox" id="pdpLightbox" role="dialog" aria-modal="true" aria-label="<%= product.name %> images" hidden>
+    <button type="button" class="pdp-lightbox__close" id="pdpLightboxClose" aria-label="Close image viewer"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    <% if (images.length > 1) { %>
+    <button type="button" class="pdp-lightbox__nav pdp-lightbox__nav--prev" id="pdpLightboxPrev" aria-label="Previous image"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+    <button type="button" class="pdp-lightbox__nav pdp-lightbox__nav--next" id="pdpLightboxNext" aria-label="Next image"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+    <% } %>
+    <img class="pdp-lightbox__img" id="pdpLightboxImg" src="<%= cdnImg(images[0], 1200) %>" alt="<%= product.name %>">
+    <span class="pdp-lightbox__count" id="pdpLightboxCount">1 / <%= images.length %></span>
+  </div>
+  <script type="application/json" id="pdpImages"><%- JSON.stringify(images.map((src) => cdnImg(src, 1200))).replace(/</g, '\\u003c') %></script>
+  <% } %>
+
   <%- include('../partials/User/footer') %>
 
-  <!-- Bootstrap JS and dependencies -->
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>  <!-- Toastify JS -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
   <script src="/js/cartControls.js"></script>
 
   <script>
-    function changeMainImage(imageUrl, element) {
-      const mainImage = document.getElementById('mainImage');
-      mainImage.src = imageUrl;
+    // ---------- Gallery: thumbnails, hover zoom, lightbox ----------
+    (function initGallery() {
+      const dataEl = document.getElementById('pdpImages');
+      const main = document.getElementById('pdpMain');
+      const mainImg = document.getElementById('mainImage');
+      if (!dataEl || !main || !mainImg) return;
 
-      // Update active state for thumbnails
-      document.querySelectorAll('.thumbnail').forEach(thumb => {
-        thumb.classList.remove('active');
-      });
-      if (element) {
-        element.classList.add('active');
-      }
+      const images = JSON.parse(dataEl.textContent);
+      const thumbs = Array.from(document.querySelectorAll('.pdp-thumb'));
+      const lightbox = document.getElementById('pdpLightbox');
+      const lbImg = document.getElementById('pdpLightboxImg');
+      const lbCount = document.getElementById('pdpLightboxCount');
+      let current = 0;
+      let lastFocus = null;
 
-      // Remove existing magnifier glass
-      const existingGlass = document.querySelector('.img-magnifier-glass');
-      if (existingGlass) {
-        existingGlass.remove();
-      }
-      // Re-initialize magnifier with new image (only for Large screens and above)
-      if (window.innerWidth >= 992) {
-        magnify("mainImage", 3);
-      }
-    }
+      const show = (index) => {
+        current = (index + images.length) % images.length;
+        mainImg.src = images[current];
+        lbImg.src = images[current];
+        lbCount.textContent = `${current + 1} / ${images.length}`;
+        thumbs.forEach((t, i) => t.classList.toggle('active', i === current));
+      };
 
-    function magnify(imgID, zoom) {
-      var img, glass, w, h, bw;
-      img = document.getElementById(imgID);
-
-      /* Create magnifier glass: */
-      glass = document.createElement("DIV");
-      glass.setAttribute("class", "img-magnifier-glass");
-
-      /* Insert magnifier glass: */
-      img.parentElement.insertBefore(glass, img);
-
-      /* Set background properties for the magnifier glass: */
-      glass.style.backgroundImage = "url('" + img.src + "')";
-      glass.style.backgroundRepeat = "no-repeat";
-      glass.style.backgroundSize = (img.width * zoom) + "px " + (img.height * zoom) + "px";
-      bw = 3;
-      w = glass.offsetWidth / 2;
-      h = glass.offsetHeight / 2;
-
-      /* Show the magnifier when hovering over the image */
-      img.addEventListener("mouseenter", () => {
-        glass.style.display = "block"; // Show magnifier on mouse enter
-      });
-      img.addEventListener("mouseleave", () => {
-        glass.style.display = "none"; // Hide magnifier on mouse leave
+      thumbs.forEach((thumb) => {
+        thumb.addEventListener('click', () => show(Number(thumb.dataset.index)));
       });
 
-      /* Execute a function when someone moves the magnifier glass over the image: */
-      glass.addEventListener("mousemove", moveMagnifier);
-      img.addEventListener("mousemove", moveMagnifier);
-
-      /* And also for touch screens: */
-      glass.addEventListener("touchmove", moveMagnifier);
-      img.addEventListener("touchmove", moveMagnifier);
-
-      function moveMagnifier(e) {
-        var pos, x, y;
-        /* Prevent any other actions that may occur when moving over the image */
-        e.preventDefault();
-        /* Get the cursor's x and y positions: */
-        pos = getCursorPos(e);
-        x = pos.x;
-        y = pos.y;
-
-        /* Prevent the magnifier glass from being positioned outside the image: */
-        if (x > img.width - (w / zoom)) {
-          x = img.width - (w / zoom);
-        }
-        if (x < w / zoom) {
-          x = w / zoom;
-        }
-        if (y > img.height - (h / zoom)) {
-          y = img.height - (h / zoom);
-        }
-        if (y < h / zoom) {
-          y = h / zoom;
-        }
-
-        /* Set the position of the magnifier glass to center it over the cursor: */
-        glass.style.left = (x - w) + "px";
-        glass.style.top = (y - h) + "px";
-
-        /* Display what the magnifier glass "sees": */
-        // Calculate the center point for the background position
-        var bgX = (x * zoom) - w;
-        var bgY = (y * zoom) - h;
-        glass.style.backgroundPosition = "-" + bgX + "px -" + bgY + "px";
+      // Hover zoom (mouse only)
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover) {
+        main.addEventListener('mousemove', (e) => {
+          const rect = main.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          mainImg.style.transformOrigin = `${x}% ${y}%`;
+          main.classList.add('is-zoomed');
+        });
+        main.addEventListener('mouseleave', () => main.classList.remove('is-zoomed'));
       }
 
-      function getCursorPos(e) {
-        var a, x = 0, y = 0;
-        e = e || window.event;
-        /* Get the x and y positions of the image: */
-        a = img.getBoundingClientRect();
-        /* Calculate the cursor's x and y coordinates, relative to the image: */
-        x = e.clientX - a.left;
-        y = e.clientY - a.top;
-        return { x: x, y: y };
-      }
-    }
-  </script>
+      const openLightbox = () => {
+        lastFocus = document.activeElement;
+        lightbox.hidden = false;
+        document.body.classList.add('pdp-lightbox-open');
+        document.getElementById('pdpLightboxClose').focus();
+      };
+      const closeLightbox = () => {
+        lightbox.hidden = true;
+        document.body.classList.remove('pdp-lightbox-open');
+        if (lastFocus) lastFocus.focus();
+      };
 
-  <script>
-    // Related Products Load More Functionality
+      main.addEventListener('click', openLightbox);
+      main.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(); }
+      });
+      document.getElementById('pdpLightboxClose').addEventListener('click', closeLightbox);
+      document.getElementById('pdpLightboxPrev')?.addEventListener('click', () => show(current - 1));
+      document.getElementById('pdpLightboxNext')?.addEventListener('click', () => show(current + 1));
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (lightbox.hidden) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+      });
+    })();
+
+    // ---------- Coupon copy ----------
+    document.querySelectorAll('.pdp-coupon__copy').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.dataset.code;
+        try {
+          await navigator.clipboard.writeText(code);
+          const label = button.querySelector('span');
+          button.classList.add('is-copied');
+          label.textContent = 'Copied';
+          setTimeout(() => { button.classList.remove('is-copied'); label.textContent = 'Copy'; }, 1800);
+        } catch (err) {
+          window.prompt('Copy this coupon code:', code);
+        }
+      });
+    });
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    // ---------- Related products: View more ----------
     const loadMoreRelatedBtn = document.getElementById('load-more-related-btn');
     if (loadMoreRelatedBtn) {
       loadMoreRelatedBtn.addEventListener('click', async () => {
         const page = loadMoreRelatedBtn.getAttribute('data-page');
         const productId = loadMoreRelatedBtn.getAttribute('data-product-id');
         const categoryId = loadMoreRelatedBtn.getAttribute('data-category-id');
+        loadMoreRelatedBtn.disabled = true;
 
         try {
           const response = await fetch(`/user/related-products/load-more?page=${page}&productId=${productId}&categoryId=${categoryId}`);
           const data = await response.json();
 
-          if (data.products && data.products.length > 0) {
-            const grid = document.getElementById('related-product-grid');
-            data.products.forEach(({
-              product,
-              bestOffer,
-              averageRating
-            }) => {
-              const currentProdId = product._id;
-              const cartQty = (data.cartItemMap && data.cartItemMap[currentProdId]) ? data.cartItemMap[currentProdId] : 0;
-              
-              const cartControls = cartQty > 0 ? `
-                <div class="cart-quantity-controls d-flex align-items-center flex-grow-1" style="height: 100%;">
-                    <div class="d-flex align-items-center w-100" style="height: 100%; border-radius: 0; overflow: hidden; background: #212529;">
-                        <button type="button" class="btn btn-dark btn-decrement m-0 border-0" data-product-id="${currentProdId}" style="height: 100%; border-radius: 0; border-right: 1px solid rgba(255,255,255,0.3); min-width: 40px;">−</button>
-                        <span class="quantity-display flex-grow-1 text-center" style="font-weight: bold; color: #fff;">${cartQty}</span>
-                        <button type="button" class="btn btn-dark btn-increment m-0 border-0" data-product-id="${currentProdId}" style="height: 100%; border-radius: 0; border-left: 1px solid rgba(255,255,255,0.3); min-width: 40px;">+</button>
-                    </div>
-                </div>
-               ` : `
-                 <button type="button" class="btn btn-dark m-0 btn-add-to-cart ${product.stock === 0 ? 'disabled' : ''} flex-grow-1" data-product-id="${currentProdId}" style="border-radius: 0;">
-                   <i class="fas fa-shopping-cart"></i> Add to Cart
-                 </button>
-               `;
+          if (data.html) {
+            document.getElementById('related-product-grid').insertAdjacentHTML('beforeend', data.html);
+          }
 
-              const productHtml = `
-                <div class="card-div col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 ${product.stock === 0 ? 'out-of-stock' : ''}" data-product-id="${currentProdId}" data-category-id="${product.category?._id || product.category}">
-                  <a href="/user/single-product/${currentProdId}" class="card-link" data-product-id="${currentProdId}" data-category-id="${product.category?._id || product.category}">
-                    <div class="card-img-half position-relative">
-                      <img src="${product.images[0]}" class="card-img-top fixed-height" alt="${product.name}">
-                      ${product.stock === 0 ? '<span class="out-of-stock-label">Out of Stock</span>' : ''}
-                    </div>
-                    <div class="card-body-half">
-                      <div class="product-details">
-                        <h5 class="card-title text-center" style="font-size: 0.9rem; font-weight: 600; color: #333; margin-bottom: 0 !important;">${product.name}</h5>
-                        
-                        <div class="d-flex justify-content-between align-items-center mb-1 px-1">
-                            <div class="star-rating d-flex align-items-center" style="color: #ffc107;">
-                                <div class="stars mr-1" style="display: flex; gap: 1px;">
-                                    ${averageRating > 0 ? 
-                                        Array.from({length: 5}, (_, i) => '<i class="' + (i < Math.round(averageRating) ? 'fas' : 'far') + ' fa-star" style="font-size: 0.75rem !important;"></i>').join('') :
-                                        '<i class="far fa-star" style="font-size: 0.75rem !important;"></i><i class="far fa-star" style="font-size: 0.75rem !important;"></i><i class="far fa-star" style="font-size: 0.75rem !important;"></i><i class="far fa-star" style="font-size: 0.75rem !important;"></i><i class="far fa-star" style="font-size: 0.75rem !important;"></i>'
-                                    }
-                                </div>
-                                <span class="text-muted font-weight-bold" style="font-size: 0.80rem;">${averageRating > 0 ? averageRating : '(0)'}</span>
-                            </div>
-
-                            <div class="price-container d-flex align-items-center gap-2">
-                                ${bestOffer ? `
-                                    <span class="old-price mr-1" style="font-size: 0.65rem; color: #777; text-decoration: line-through;">₹${Math.floor(product.price)}</span>
-                                    <span class="new-price font-weight-bold" style="color: #28a745 !important; font-size: 0.82rem;">₹${Math.floor(bestOffer.discountedPrice)}</span>
-                                ` : `<span class="current-price font-weight-bold" style="color: #333; font-size: 0.82rem;">₹${Math.floor(product.price)}</span>`}
-                            </div>
-                        </div>
-                        <div class="btn-group button-container cart-controls-container" role="group" data-product-id="${currentProdId}" data-category-id="${product.category?._id || product.category}" data-stock="${product.stock}">
-                          ${cartControls}
-                          <button type="button" class="btn btn-outline-dark m-0 btn-add-to-wishlist" data-product-id="${currentProdId}">
-                            <i class="fas fa-heart"></i> Wishlist
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </div>`;
-              grid.insertAdjacentHTML('beforeend', productHtml);
-            });
-
-            if (data.hasMore) {
-              loadMoreRelatedBtn.setAttribute('data-page', parseInt(page) + 1);
-            } else {
-              const container = document.getElementById('load-more-related-container');
-              if (container) container.remove();
-              else loadMoreRelatedBtn.remove();
-            }
+          if (data.hasMore) {
+            loadMoreRelatedBtn.setAttribute('data-page', parseInt(page) + 1);
+            loadMoreRelatedBtn.disabled = false;
+          } else {
+            document.getElementById('load-more-related-container')?.remove();
           }
         } catch (error) {
           console.error('Error loading more related products:', error);
+          loadMoreRelatedBtn.disabled = false;
         }
       });
     }
 
-    // Zoom and thumbnail logic stays here
-  </script>
-
-  <script>
-    // Load More Reviews Logic
+    // ---------- Reviews: Load more ----------
     const loadMoreReviewsBtn = document.getElementById('loadMoreReviewsBtn');
     if (loadMoreReviewsBtn) {
       loadMoreReviewsBtn.addEventListener('click', async () => {
         const page = loadMoreReviewsBtn.getAttribute('data-page');
         const productId = loadMoreReviewsBtn.getAttribute('data-product-id');
+        const resetButton = () => {
+          loadMoreReviewsBtn.disabled = false;
+          loadMoreReviewsBtn.textContent = 'Load more reviews';
+        };
 
         try {
           loadMoreReviewsBtn.disabled = true;
-          loadMoreReviewsBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...';
-          
+          loadMoreReviewsBtn.textContent = 'Loading…';
+
           const response = await fetch(`/reviews/load-more/${productId}?page=${page}`);
           const data = await response.json();
+          if (!data.success) return resetButton();
 
-          if (data.success) {
-            const reviewList = document.getElementById('reviewList');
-            
-            if (data.reviews.length > 0) {
-              data.reviews.forEach((review) => {
-                const serialNo = reviewList.children.length + 1;
-                let stars = '';
-                for (let i = 1; i <= 5; i++) {
-                  stars += `<i class="${i <= review.rating ? 'fas' : 'far'} fa-star"></i>`;
-                }
-                
-                const reviewHtml = `
-                  <div class="review-item bg-white border-bottom py-3 mb-2 px-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                      <div class="d-flex align-items-start">
-                        <span class="mr-3 font-weight-bold text-dark" style="min-width: 20px;">${serialNo}</span>
-                        <div>
-                          <strong class="text-dark">${review.user}</strong>
-                          <div class="text-warning mb-1" style="font-size: 0.8rem;">
-                            ${stars}
-                            <span class="badge badge-light border ml-2 text-success" style="font-size: 0.65rem; vertical-align: middle;">Verified Purchase</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span class="text-muted" style="font-size: 0.85rem;">${review.date}</span>
-                    </div>
-                    ${review.comment ? `<p class="mb-0 text-muted mt-2 pl-4" style="font-size: 0.95rem; line-height: 1.5; margin-left: 10px;">${review.comment}</p>` : ''}
+          const reviewList = document.getElementById('reviewList');
+          data.reviews.forEach((review) => {
+            const name = escapeHtml(review.user || 'Anonymous');
+            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+              stars += `<i class="${i <= review.rating ? 'fas' : 'far'} fa-star" aria-hidden="true"></i>`;
+            }
+            reviewList.insertAdjacentHTML('beforeend', `
+              <article class="pdp-review">
+                <div class="pdp-review__head">
+                  <span class="pdp-review__avatar" aria-hidden="true">${initials}</span>
+                  <div class="pdp-review__who">
+                    <strong>${name}</strong>
+                    <span class="pdp-review__verified"><i class="fas fa-circle-check" aria-hidden="true"></i> Verified purchase</span>
                   </div>
-                `;
-                reviewList.insertAdjacentHTML('beforeend', reviewHtml);
-              });
-            }
+                  <time class="pdp-review__date">${escapeHtml(review.date)}</time>
+                </div>
+                <span class="pdp-stars" aria-label="Rated ${Number(review.rating) || 0} out of 5">${stars}</span>
+                ${review.comment ? `<p class="pdp-review__text">${escapeHtml(review.comment)}</p>` : ''}
+              </article>`);
+          });
 
-            if (data.hasMore) {
-              loadMoreReviewsBtn.setAttribute('data-page', parseInt(page) + 1);
-              loadMoreReviewsBtn.disabled = false;
-              loadMoreReviewsBtn.innerHTML = 'Load More Reviews';
-            } else {
-              const container = document.getElementById('loadMoreReviewsContainer');
-              if (container) container.remove();
-            }
+          if (data.hasMore) {
+            loadMoreReviewsBtn.setAttribute('data-page', parseInt(page) + 1);
+            resetButton();
           } else {
-            // Handle error case from server
-            loadMoreReviewsBtn.disabled = false;
-            loadMoreReviewsBtn.innerHTML = 'Load More Reviews';
+            document.getElementById('loadMoreReviewsContainer')?.remove();
           }
         } catch (error) {
           console.error('Error loading more reviews:', error);
-          loadMoreReviewsBtn.disabled = false;
-          loadMoreReviewsBtn.innerHTML = 'Load More Reviews';
+          resetButton();
         }
       });
     }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      if (window.innerWidth >= 992) {
-        magnify("mainImage", 3);
-      }
-    });
   </script>
 
 </body>
