@@ -1,9 +1,13 @@
 <%#
   Storefront footer fragment. Include once, just before </body>.
+  Pass { bare: true } on task pages (cart, checkout, account) to leave out the
+  visible footer but still load the shared page scripts (ajaxTable.js).
   Styles: public/styles/user/footer.css (loaded by partials/User/head.ejs).
   Facts used here match the shop: free delivery over ₹600 and ₹80 below it,
   7-day returns, payments by cash on delivery, Razorpay or wallet.
 %>
+<% const bareFooter = typeof bare !== 'undefined' && bare; %>
+<% if (!bareFooter) { %>
 <footer class="site-footer">
   <div class="container">
     <!-- Call to action -->
@@ -91,4 +95,5 @@
     });
   })();
 </script>
+<% } %>
 <script src="/js/ajaxTable.js?v=<%= assetV %>"></script>

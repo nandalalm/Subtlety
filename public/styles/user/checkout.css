@@ -9,7 +9,7 @@ body {
 
 .checkout {
   min-height: calc(100vh / var(--page-zoom, 1));
-  padding: calc(var(--nav-height) + 1.75rem) 0 7rem;
+  padding: calc(var(--nav-height) + 1.75rem) 0 4rem;
 }
 
 .checkout-breadcrumb {

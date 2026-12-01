@@ -5,7 +5,7 @@
   <title>Order details - SUBTLETY</title>
   <style>
     body { background-color: var(--color-bg) !important; }
-    .orderDetails { min-height: calc(100vh / var(--page-zoom, 1)); padding: calc(var(--nav-height) + 1.75rem) 0 7rem; }
+    .orderDetails { min-height: calc(100vh / var(--page-zoom, 1)); padding: calc(var(--nav-height) + 1.75rem) 0 4rem; }
     .od-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--color-text-muted); }
     .od-breadcrumb a { color: var(--color-text-muted); }
     .od-breadcrumb a:hover { color: var(--color-ink); text-decoration: none; }
@@ -293,7 +293,7 @@
   <div class="modal fade mt-5 pt-5" id="rateReviewModal" tabindex="-1" aria-labelledby="rateReviewModalLabel" aria-hidden="true">
     <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="rateReviewModalLabel">Write Review - <span id="reviewProductName"></span></h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div><form id="rateReviewForm"><div class="modal-body"><input type="hidden" id="reviewProductId" name="productId"><input type="hidden" id="reviewOrderId" name="orderId"><div class="form-group text-center"><label class="d-block review-rating-label">Your Rating (Required)</label><div class="rating-stars" style="font-size: 2rem; color: #ddd; cursor: pointer;"><i class="far fa-star star-btn" data-value="1"></i><i class="far fa-star star-btn" data-value="2"></i><i class="far fa-star star-btn" data-value="3"></i><i class="far fa-star star-btn" data-value="4"></i><i class="far fa-star star-btn" data-value="5"></i></div><input type="hidden" id="selectedRating" name="rating" value="0"><div class="validation-message text-center" id="reviewRatingError"></div></div><div class="form-group"><label>Comment (Optional)</label><textarea class="form-control modal-clean-input" id="reviewComment" name="comment" rows="3" maxlength="500" placeholder="Tell us what you like or dislike..."></textarea><div class="validation-message" id="reviewCommentError"></div></div></div><div class="modal-footer"><button type="button" class="btn action-btn action-btn-light" data-dismiss="modal">Close</button><button type="submit" class="btn action-btn action-btn-primary" id="submitReviewBtn" disabled>Submit Review</button></div></form></div></div>
   </div>
-  <%- include('../partials/User/footer') %>
+  <%- include('../partials/User/footer', { bare: true }) %>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     const delayedFetch = (url, options, loaderOptions) => SwalCustom.withDelayedProcessing(() => authAwareFetch(url, options), loaderOptions);
