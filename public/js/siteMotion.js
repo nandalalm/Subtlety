@@ -146,9 +146,16 @@
 
     var seen = new WeakSet();
 
+    // Cards with their own hover transitions (reviews, return steps) would
+    // otherwise animate the hand-off back to their resting position and
+    // "bounce" once. Transitions stay off until the card has settled.
     function clearInline(el) {
       el.style.opacity = '';
       el.style.transform = '';
+      void el.offsetWidth; // apply the resting position with transitions still off
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.style.transition = ''; });
+      });
     }
 
     groups.forEach(function (group) {
@@ -166,6 +173,7 @@
         var index = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
         var delay = (index % 4) * 0.07;
 
+        el.style.transition = 'none';
         el.style.opacity = '0';
         el.style.transform = 'translateY(' + distance + 'px)';
 
